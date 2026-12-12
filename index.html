@@ -1063,7 +1063,11 @@
         STICK: 18, WOODEN_PICKAXE: 19, WOODEN_AXE: 20, WOODEN_SHOVEL: 21,
         BOW_ARROW: 22, FISHING_ROD: 23, RAW_MEAT: 24, RAW_FISH: 25,
         TNT: 155,
-        FENCE: 156, POST: 157, SEAGRASS: 158, CORAL: 159
+        FENCE: 156, POST: 157, SEAGRASS: 158, CORAL: 159,
+        THIN_WHITE: 160, THIN_BLUE: 161, THIN_GREEN: 162, THIN_BLACK: 163, MIRROR: 164,
+        EGG_FISH: 165, EGG_PIG: 166, EGG_COW: 167,
+        LANTERN: 168, HANGING_LAMP: 169, STAIR: 170, CABINET: 171,
+        POLE_RED: 172, POLE_BLUE: 173, POLE_WHITE: 174, POLE_BLACK: 175
     };
 
     const LIGHT_EMITTING_BLOCKS = new Set([
@@ -1073,12 +1077,15 @@
 
     const CUSTOM_PROP_BLOCKS = new Set([
         BLOCK.BED, BLOCK.DOOR, BLOCK.DOUBLE_DOOR, BLOCK.WINDOW_GLASS, BLOCK.WINDOW_WOOD, BLOCK.TORCH, BLOCK.FLOWER, BLOCK.CROPS,
-        BLOCK.FENCE, BLOCK.POST, BLOCK.SEAGRASS
+        BLOCK.FENCE, BLOCK.POST, BLOCK.SEAGRASS,
+        BLOCK.THIN_WHITE, BLOCK.THIN_BLUE, BLOCK.THIN_GREEN, BLOCK.THIN_BLACK, BLOCK.MIRROR,
+        BLOCK.LANTERN, BLOCK.HANGING_LAMP, BLOCK.STAIR, BLOCK.POLE_RED, BLOCK.POLE_BLUE, BLOCK.POLE_WHITE, BLOCK.POLE_BLACK
     ]);
 
     const ITEM_ONLY_BLOCKS = new Set([
         BLOCK.STICK, BLOCK.WOODEN_PICKAXE, BLOCK.WOODEN_AXE, BLOCK.WOODEN_SHOVEL,
-        BLOCK.BOW_ARROW, BLOCK.FISHING_ROD, BLOCK.RAW_MEAT, BLOCK.RAW_FISH
+        BLOCK.BOW_ARROW, BLOCK.FISHING_ROD, BLOCK.RAW_MEAT, BLOCK.RAW_FISH,
+        BLOCK.EGG_FISH, BLOCK.EGG_PIG, BLOCK.EGG_COW
     ]);
 
     const BLOCK_DATA = {
@@ -1248,8 +1255,29 @@
         [BLOCK.FENCE]: { name: 'Pagar Kayu', solid: true, transparent: false, hardness: 2.0, tool: 'axe', colors: ['#d97706','#78350f','#fde68a'], pattern: 'fence' },
         [BLOCK.POST]: { name: 'Tiang Kecil', solid: true, transparent: false, hardness: 2.0, tool: 'axe', colors: ['#a16207','#451a03','#fde68a'], pattern: 'post' },
         [BLOCK.SEAGRASS]: { name: 'Rumput Laut', solid: false, transparent: true, hardness: 0.05, tool: null, colors: ['#22c55e','#15803d','#86efac'], pattern: 'flower' },
-        [BLOCK.CORAL]: { name: 'Karang', solid: true, transparent: false, hardness: 0.8, tool: 'pickaxe', colors: ['#f472b6','#db2777','#fbcfe8'], pattern: 'ore' }
+        [BLOCK.CORAL]: { name: 'Karang', solid: true, transparent: false, hardness: 0.8, tool: 'pickaxe', colors: ['#f472b6','#db2777','#fbcfe8'], pattern: 'ore' },
+        [BLOCK.THIN_WHITE]:  { name: 'Keramik Putih', solid: false, transparent: true, hardness: 0.3, tool: 'pickaxe', colors: ['#f1f5f9','#e2e8f0','#ffffff'] },
+        [BLOCK.THIN_BLUE]:   { name: 'Keramik Biru',  solid: false, transparent: true, hardness: 0.3, tool: 'pickaxe', colors: ['#3b82f6','#1d4ed8','#93c5fd'] },
+        [BLOCK.THIN_GREEN]:  { name: 'Keramik Hijau', solid: false, transparent: true, hardness: 0.3, tool: 'pickaxe', colors: ['#22c55e','#15803d','#86efac'] },
+        [BLOCK.THIN_BLACK]:  { name: 'Keramik Hitam', solid: false, transparent: true, hardness: 0.3, tool: 'pickaxe', colors: ['#1f2937','#111827','#4b5563'] },
+        [BLOCK.MIRROR]:      { name: 'Cermin Tipis',  solid: false, transparent: true, hardness: 0.3, tool: 'pickaxe', colors: ['#cbd5e1','#94a3b8','#f1f5f9'] },
+        [BLOCK.EGG_FISH]:    { name: 'Telur Ikan',    solid: false, transparent: true, hardness: 0.1, tool: null, colors: ['#7dd3fc','#0ea5e9','#e0f2fe'], pattern: 'flower' },
+        [BLOCK.EGG_PIG]:     { name: 'Telur Babi',    solid: false, transparent: true, hardness: 0.1, tool: null, colors: ['#f9a8d4','#db2777','#fce7f3'], pattern: 'flower' },
+        [BLOCK.EGG_COW]:     { name: 'Telur Sapi',    solid: false, transparent: true, hardness: 0.1, tool: null, colors: ['#e5e7eb','#374151','#f9fafb'], pattern: 'flower' },
+        [BLOCK.LANTERN]:     { name: 'Lentera',       solid: false, transparent: true, hardness: 0.3, tool: null, colors: ['#fde68a','#b45309','#78350f'], pattern: 'torch' },
+        [BLOCK.HANGING_LAMP]:{ name: 'Lampu Gantung', solid: false, transparent: true, hardness: 0.3, tool: null, colors: ['#fef08a','#a16207','#422006'], pattern: 'torch' },
+        [BLOCK.STAIR]:       { name: 'Tangga Kayu',   solid: false, transparent: true, hardness: 2.0, tool: 'axe', colors: ['#b45309','#78350f','#d6a46b'], pattern: 'planks' },
+        [BLOCK.CABINET]:     { name: 'Lemari',        solid: true,  transparent: false, hardness: 2.0, tool: 'axe', colors: ['#7c2d12','#451a03','#a16207'], pattern: 'planks' },
+        [BLOCK.POLE_RED]:    { name: 'Tiang Merah',   solid: false, transparent: true, hardness: 2.0, tool: 'axe', colors: ['#dc2626','#7f1d1d','#fecaca'], pattern: 'post' },
+        [BLOCK.POLE_BLUE]:   { name: 'Tiang Biru',    solid: false, transparent: true, hardness: 2.0, tool: 'axe', colors: ['#2563eb','#1e3a8a','#bfdbfe'], pattern: 'post' },
+        [BLOCK.POLE_WHITE]:  { name: 'Tiang Putih',   solid: false, transparent: true, hardness: 2.0, tool: 'axe', colors: ['#f8fafc','#94a3b8','#ffffff'], pattern: 'post' },
+        [BLOCK.POLE_BLACK]:  { name: 'Tiang Hitam',   solid: false, transparent: true, hardness: 2.0, tool: 'axe', colors: ['#111827','#030712','#374151'], pattern: 'post' }
     };
+
+    const THIN_TILE_BLOCKS = new Set([BLOCK.THIN_WHITE, BLOCK.THIN_BLUE, BLOCK.THIN_GREEN, BLOCK.THIN_BLACK, BLOCK.MIRROR]);
+    const POLE_BLOCKS = new Set([BLOCK.POLE_RED, BLOCK.POLE_BLUE, BLOCK.POLE_WHITE, BLOCK.POLE_BLACK]);
+    const SHAPED_BLOCKS = new Set([...THIN_TILE_BLOCKS, ...POLE_BLOCKS, BLOCK.STAIR, BLOCK.LANTERN, BLOCK.HANGING_LAMP]);
+    const EGG_KIND = { [BLOCK.EGG_FISH]: 'fish', [BLOCK.EGG_PIG]: 'pig', [BLOCK.EGG_COW]: 'cow' };
 
     const RECIPES = [
         { label: '1 Kayu Oak → 4 Papan Oak',        need: { [BLOCK.WOOD]: 1 },                           result: BLOCK.PLANKS,         count: 4 },
@@ -1328,7 +1356,13 @@
             [BLOCK.GRASS]: 32,
             [BLOCK.FENCE]: 32,
             [BLOCK.POST]: 32,
-            [BLOCK.CORAL]: 8
+            [BLOCK.CORAL]: 8,
+            [BLOCK.THIN_WHITE]: 32, [BLOCK.THIN_BLUE]: 16, [BLOCK.THIN_GREEN]: 16, [BLOCK.THIN_BLACK]: 16,
+            [BLOCK.MIRROR]: 12,
+            [BLOCK.EGG_FISH]: 4, [BLOCK.EGG_PIG]: 2, [BLOCK.EGG_COW]: 2,
+            [BLOCK.LANTERN]: 16, [BLOCK.HANGING_LAMP]: 12,
+            [BLOCK.STAIR]: 32, [BLOCK.CABINET]: 8,
+            [BLOCK.POLE_RED]: 16, [BLOCK.POLE_BLUE]: 16, [BLOCK.POLE_WHITE]: 16, [BLOCK.POLE_BLACK]: 16
         };
     }
     initInventory();
@@ -1754,7 +1788,13 @@
             const n = this.fbm(wx, wz);
             let h = 11 + n * 14;
             const m = this.smoothNoise(wx * 0.011 + 300, wz * 0.011 - 120);
-            if (m > 0.6) { const t = Math.min(1, (m - 0.6) / 0.15); h += t * t * 22; }
+            if (m > 0.5) {
+                const t = Math.min(1, (m - 0.5) / 0.25);
+                const r = this.smoothNoise(wx * 0.045 + 77, wz * 0.045 - 31);
+                const ridge = 1 - Math.abs(r * 2 - 1); // punggung gunung
+                h += t * t * (14 + ridge * ridge * 16);
+            }
+            if (h > 24) h = 24 + (h - 24) * 0.35; // puncak melandai, tidak rata di batas
             const lk = this.smoothNoise(wx * 0.016 - 210, wz * 0.016 + 90);
             if (lk > 0.66) { const t = Math.min(1, (lk - 0.66) / 0.1); h = h + (6 - h) * t; }
             return Math.min(CHUNK_HEIGHT - 8, Math.max(4, Math.floor(h)));
@@ -1847,7 +1887,7 @@
     }
 
     function ensureVillagesAround(wx, wz) {
-        const grid = 56;
+        const grid = 180;
         const gx = Math.round(wx / grid) * grid;
         const gz = Math.round(wz / grid) * grid;
         const searchRadius = Math.max(64, state.renderDistance * CHUNK_SIZE + 16);
@@ -1855,6 +1895,7 @@
             for (let dz = -grid; dz <= grid; dz += grid) {
                 const vx = gx + dx + 8;
                 const vz = gz + dz + 8;
+                if (WorldGen.hash(gx + dx, gz + dz) < 0.5) continue; // hanya sebagian kotak yang punya desa
                 if (Math.hypot(vx - wx, vz - wz) <= searchRadius) {
                     buildVillageAt(vx, vz);
                 }
@@ -2186,6 +2227,10 @@
                 const wx = cx * CHUNK_SIZE + lx;
                 const wz = cz * CHUNK_SIZE + lz;
                 const height = WorldGen.getHeight(wx, wz);
+                const steep = Math.max(
+                    Math.abs(WorldGen.getHeight(wx + 1, wz) - height), Math.abs(WorldGen.getHeight(wx - 1, wz) - height),
+                    Math.abs(WorldGen.getHeight(wx, wz + 1) - height), Math.abs(WorldGen.getHeight(wx, wz - 1) - height)
+                ) >= 3;
 
                 for (let y = 0; y < CHUNK_HEIGHT; y++) {
                     let block = BLOCK.AIR;
@@ -2201,7 +2246,7 @@
                         if (y === height - 1 && height > WATER_LEVEL + 3 && WorldGen.hash(wx, wz) > 0.92) block = BLOCK.GRAVEL;
                     }
                     else if (y === height) {
-                        block = height <= WATER_LEVEL + 2 ? BLOCK.SAND : (height >= 26 ? BLOCK.SNOW_BLOCK : BLOCK.GRASS);
+                        block = height <= WATER_LEVEL + 2 ? BLOCK.SAND : (height >= 26 ? BLOCK.SNOW_BLOCK : (steep && height >= 14 ? BLOCK.STONE : BLOCK.GRASS));
                     }
                     else if (y <= WATER_LEVEL) block = BLOCK.WATER;
 
@@ -2407,6 +2452,11 @@
             return group;
         }
 
+        if (SHAPED_BLOCKS.has(block)) {
+            buildShapedMesh(block, group, meta);
+            group.position.set(wx + 0.5, wy, wz + 0.5);
+            return group;
+        }
         if (block === BLOCK.POST) {
             const post = new THREE.Mesh(new THREE.BoxGeometry(0.26, 1, 0.26), new THREE.MeshLambertMaterial({ color: 0x92400e }));
             post.position.y = 0.5;
@@ -2823,17 +2873,66 @@
         }
         return null;
     }
-    // Area terbuka: tidak ada blok di sekitar kaki/kepala dan tidak ada atap (bangunan) di atasnya
+    // Himpunan ID batang kayu dan daun, dibuat sekali
+    let _logIds = null, _leafIds = null;
+    function forestIdSets() {
+        if (_logIds) return;
+        _logIds = new Set(); _leafIds = new Set();
+        for (const k in BLOCK) {
+            if (k === 'WOOD' || /_LOG$/.test(k)) _logIds.add(BLOCK[k]);
+            if (/LEAVES$/.test(k)) _leafIds.add(BLOCK[k]);
+        }
+    }
+    // Blok yang menghalangi tubuh hewan (daun tidak dihitung, supaya hewan di bawah pohon tetap sah)
+    function blocksBody(wx, y, wz) {
+        forestIdSets();
+        return isSolidAt(wx, y, wz) && !_leafIds.has(getBlockWorld(wx, y, wz));
+    }
+    // Langit terbuka dari atas kaki sampai batas chunk: tidak ada tembok atau atap di atasnya
+    function skyOpen(wx, gy, wz) {
+        for (let y = gy + 1; y < CHUNK_HEIGHT; y++) {
+            if (blocksBody(wx, y, wz)) return false;
+        }
+        return true;
+    }
+    // Hutan: cukup banyak batang atau daun di sekitar titik (sampel 7x7x4)
+    function forestNear(wx, gy, wz) {
+        forestIdSets();
+        let hits = 0;
+        for (let dx = -6; dx <= 6; dx += 2)
+            for (let dz = -6; dz <= 6; dz += 2)
+                for (let dy = 0; dy <= 6; dy += 2) {
+                    const b = getBlockWorld(wx + dx, gy + dy, wz + dz);
+                    if (_logIds.has(b) || _leafIds.has(b)) hits++;
+                }
+        return hits >= 6;
+    }
+    // Area terbuka: ruang kosong di sekitar kaki/kepala dan langit terbuka di atasnya
     function isOpenSpot(wx, gy, wz) {
         for (let dx = -1; dx <= 1; dx++) {
             for (let dz = -1; dz <= 1; dz++) {
-                if (isSolidAt(wx + dx, gy + 1, wz + dz) || isSolidAt(wx + dx, gy + 2, wz + dz)) return false;
+                if (blocksBody(wx + dx, gy + 1, wz + dz) || blocksBody(wx + dx, gy + 2, wz + dz)) return false;
             }
         }
-        for (let y = gy + 3; y <= gy + 6; y++) {
-            if (isSolidAt(wx, y, wz)) return false;
+        return skyOpen(wx, gy, wz);
+    }
+    // Cek sel hewan darat saat ini: kaki dan kepala harus bebas, dan langit harus terbuka
+    function animalCellOk(c) {
+        const wx = Math.floor(c.x), wz = Math.floor(c.z);
+        const gy = Math.floor(c.y) - 1;
+        return gy >= WATER_LEVEL && !blocksBody(wx, gy + 1, wz) && !blocksBody(wx, gy + 2, wz) && skyOpen(wx, gy, wz);
+    }
+    // Pindahkan hewan yang terjepit ke area terbuka terdekat (radius 4), kalau tidak ada return false
+    function relocateLandAnimal(c) {
+        for (let t = 0; t < 40; t++) {
+            const a = Math.random() * Math.PI * 2, d = Math.random() * 4;
+            const wx = Math.floor(c.x + Math.cos(a) * d), wz = Math.floor(c.z + Math.sin(a) * d);
+            const gy = findGroundNear(wx, Math.floor(c.y), wz);
+            if (gy === null || gy < WATER_LEVEL || !isOpenSpot(wx, gy, wz)) continue;
+            c.x = wx + 0.5; c.z = wz + 0.5; c.y = gy + 1;
+            return true;
         }
-        return true;
+        return false;
     }
     // Posisi hewan darat yang sah di (nx, nz), atau null jika tidak boleh pindah ke sana
     function landSpotY(nx, nz, curY) {
@@ -2843,6 +2942,125 @@
         if (Math.abs(gy + 1 - curY) > 2.2) return null;
         if (!isOpenSpot(wx, gy, wz)) return null;
         return gy + 1;
+    }
+
+    // Kotak-kotak bentuk kecil dalam koordinat lokal sel 0..1: [x0,x1,y0,y1,z0,z1]
+    function shapeBoxes(block, meta, forDraw) {
+        meta = meta || {};
+        if (THIN_TILE_BLOCKS.has(block)) {
+            if (!forDraw) return []; // keramik & cermin hanya hiasan, bisa dilewati
+            const n = meta.n || [0, 1, 0];
+            const t = 0.05;
+            const c = (a) => 0.5 - (n[a] || 0) * 0.475;
+            if (n[1] !== 0) return [[0, 1, c(1) - t / 2, c(1) + t / 2, 0, 1]];
+            if (n[0] !== 0) return [[c(0) - t / 2, c(0) + t / 2, 0, 1, 0, 1]];
+            return [[0, 1, 0, 1, c(2) - t / 2, c(2) + t / 2]];
+        }
+        if (POLE_BLOCKS.has(block)) return [[0.4, 0.6, 0, 1, 0.4, 0.6]];
+        if (block === BLOCK.STAIR) {
+            const dx = meta.dirX || 0, dz = meta.dirZ !== undefined ? meta.dirZ : 1;
+            const high = dx !== 0 ? (dx > 0 ? [0.5, 1] : [0, 0.5]) : (dz > 0 ? [0.5, 1] : [0, 0.5]);
+            const low = [0, 1, 0, 0.5, 0, 1];
+            const up = dx !== 0 ? [high[0], high[1], 0.5, 1, 0, 1] : [0, 1, 0.5, 1, high[0], high[1]];
+            return [low, up];
+        }
+        return [];
+    }
+    // Tabrakan bentuk kecil terhadap kotak pemain
+    function shapeHitsPlayer(x, y, z, minX, maxX, minY, maxY, minZ, maxZ) {
+        const b = getBlockWorld(x, y, z);
+        if (!SHAPED_BLOCKS.has(b)) return false;
+        const boxes = shapeBoxes(b, state.propMeta[editKey(x, y, z)]);
+        for (const q of boxes) {
+            if (maxX > x + q[0] && minX < x + q[1] && maxY > y + q[2] && minY < y + q[3] && maxZ > z + q[4] && minZ < z + q[5]) return true;
+        }
+        return false;
+    }
+    // Gerak horizontal; kalau terhalang anak tangga setinggi ~0.5 blok, pemain naik
+    function tryHorizontalMove(axis, d) {
+        const p = player.pos;
+        const before = p[axis];
+        p[axis] += d;
+        if (!checkCollision(p)) return;
+        const baseY = p.y;
+        if (player.onGround && !state.isFlying) {
+            p.y = baseY + 0.56;
+            if (!checkCollision(p)) return;
+        }
+        p.y = baseY;
+        p[axis] = before;
+    }
+    // Gambar bentuk kecil: keramik, cermin, tangga, tiang
+    function buildShapedMesh(block, group, meta) {
+        const col = BLOCK_DATA[block].colors;
+        const addBox = (x0, x1, y0, y1, z0, z1, color) => {
+            const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), new THREE.MeshLambertMaterial({ color }));
+            m.position.set((x0 + x1) / 2 - 0.5, (y0 + y1) / 2, (z0 + z1) / 2 - 0.5);
+            group.add(m);
+        };
+        const glow = (x0, x1, y0, y1, z0, z1) => {
+            const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), new THREE.MeshBasicMaterial({ color: 0xfde68a }));
+            m.position.set((x0 + x1) / 2 - 0.5, (y0 + y1) / 2, (z0 + z1) / 2 - 0.5);
+            group.add(m);
+        };
+        if (block === BLOCK.LANTERN) {
+            addBox(0.3, 0.7, 0, 0.06, 0.3, 0.7, col[1]);
+            addBox(0.44, 0.56, 0.06, 0.2, 0.44, 0.56, col[1]);
+            glow(0.34, 0.66, 0.2, 0.55, 0.34, 0.66);
+            addBox(0.3, 0.7, 0.55, 0.62, 0.3, 0.7, col[1]);
+            return;
+        }
+        if (block === BLOCK.HANGING_LAMP) {
+            addBox(0.48, 0.52, 0.6, 1, 0.48, 0.52, 0x94a3b8);
+            addBox(0.3, 0.7, 0.3, 0.6, 0.3, 0.7, col[1]);
+            glow(0.42, 0.58, 0.22, 0.32, 0.42, 0.58);
+            return;
+        }
+        const mirror = block === BLOCK.MIRROR;
+        for (const q of shapeBoxes(block, meta, true)) {
+            addBox(q[0], q[1], q[2], q[3], q[4], q[5], mirror ? 0xcbd5e1 : col[0]);
+        }
+    }
+    // Telur hewan: ikan dilepas di air, babi dan sapi di tanah terbuka
+    function useEgg(eggId, nx, ny, nz) {
+        const kind = EGG_KIND[eggId];
+        const under = getBlockWorld(nx, ny, nz);
+        let ok, y;
+        if (kind === 'fish') {
+            ok = under === BLOCK.WATER;
+            y = WATER_LEVEL - 0.5;
+        } else {
+            ok = under === BLOCK.AIR && isSolidAt(nx, ny - 1, nz) && (ny - 1) >= WATER_LEVEL && isOpenSpot(nx, ny - 1, nz);
+            y = ny;
+        }
+        if (!ok) {
+            showToast(kind === 'fish' ? 'Telur ikan harus dilepas di air' : 'Telur hanya bisa dilepas di tanah terbuka');
+            return;
+        }
+        spawnCreatureAt(kind, nx + 0.5, y, nz + 0.5);
+        SoundFX.placeBlock();
+        if (state.gameMode === 'SURVIVAL') {
+            state.hotbarCount[state.selectedSlot]--;
+            if (state.inventory[eggId]) state.inventory[eggId] = Math.max(0, state.inventory[eggId] - 1);
+            if (state.hotbarCount[state.selectedSlot] <= 0) {
+                state.hotbar[state.selectedSlot] = BLOCK.AIR;
+                state.hotbarCount[state.selectedSlot] = 0;
+            }
+            renderHotbar();
+        }
+    }
+    function spawnCreatureAt(kind, x, y, z) {
+        if (!scene) return;
+        const mesh = createCreatureMesh(kind);
+        mesh.position.set(x, y, z);
+        scene.add(mesh);
+        creatures.push({
+            kind, mesh, x, y, z,
+            yaw: Math.random() * Math.PI * 2,
+            hp: kind === 'fish' ? 2 : 3,
+            moveTimer: 1 + Math.random() * 2.5,
+            hurtFlash: 0
+        });
     }
 
     function spawnWildlifeAroundPlayer() {
@@ -2865,7 +3083,7 @@
             } else if (wantLand) {
                 const gh = WorldGen.getHeight(wx, wz);
                 const gy = findGroundNear(wx, gh + 1, wz);
-                if (gy === null || gy < WATER_LEVEL || !isOpenSpot(wx, gy, wz)) continue;
+                if (gy === null || gy < WATER_LEVEL || !isOpenSpot(wx, gy, wz) || !forestNear(wx, gy, wz)) continue;
                 kind = landKinds[Math.floor(Math.random() * landKinds.length)];
                 yPos = gy + 1;
             } else {
@@ -3055,7 +3273,7 @@
                 c.mesh.rotation.z = 0;
             }
 
-            if (c.kind !== 'fish' && (isSolidAt(Math.floor(c.x), Math.floor(c.y + 1.4), Math.floor(c.z)) || isSolidAt(Math.floor(c.x), Math.floor(c.y + 2.5), Math.floor(c.z)))) {
+            if (c.kind !== 'fish' && !animalCellOk(c) && !relocateLandAnimal(c)) {
                 scene.remove(c.mesh);
                 disposeGroupResources(c.mesh);
                 creatures.splice(i, 1);
@@ -3538,6 +3756,7 @@
             for (let y = Math.floor(minY); y <= Math.floor(maxY); y++) {
                 for (let z = Math.floor(minZ); z <= Math.floor(maxZ); z++) {
                     if (isSolidAt(x, y, z)) return true;
+                    if (shapeHitsPlayer(x, y, z, minX, maxX, minY, maxY, minZ, maxZ)) return true;
                 }
             }
         }
@@ -3608,11 +3827,8 @@
         player.knock.x *= kdec;
         player.knock.z *= kdec;
 
-        player.pos.x += mvx * dt;
-        if (checkCollision(player.pos)) player.pos.x -= mvx * dt;
-
-        player.pos.z += mvz * dt;
-        if (checkCollision(player.pos)) player.pos.z -= mvz * dt;
+        tryHorizontalMove('x', mvx * dt);
+        tryHorizontalMove('z', mvz * dt);
 
         if (state.isFlying) {
             let vDir = 0;
@@ -3824,6 +4040,7 @@
             }
         }
 
+        if (EGG_KIND[selected] !== undefined) { useEgg(selected, nx, ny, nz); return; }
         if (!selected || selected === BLOCK.AIR || ITEM_ONLY_BLOCKS.has(selected)) return;
         if (state.gameMode === 'SURVIVAL' && (state.hotbarCount[state.selectedSlot] || 0) <= 0) return;
 
@@ -3845,6 +4062,10 @@
                 state.propMeta[editKey(nx, ny, nz)] = { axis, open: false };
             } else if (selected === BLOCK.TORCH) {
                 state.propMeta[editKey(nx, ny, nz)] = { wallX: normal[1] === 0 ? -normal[0] : 0, wallZ: normal[1] === 0 ? -normal[2] : 0 };
+            } else if (THIN_TILE_BLOCKS.has(selected)) {
+                state.propMeta[editKey(nx, ny, nz)] = { n: [normal[0], normal[1], normal[2]] };
+            } else if (selected === BLOCK.STAIR) {
+                state.propMeta[editKey(nx, ny, nz)] = { dirX, dirZ };
             }
 
             if (setBlockWorld(nx, ny, nz, selected)) {
