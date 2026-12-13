@@ -1222,6 +1222,7 @@
         BOW_ARROW: 22, FISHING_ROD: 23, RAW_MEAT: 24, RAW_FISH: 25,
         TNT: 155,
         FENCE: 156, POST: 157, SEAGRASS: 158, CORAL: 159,
+        IRON_PICKAXE: 260,
         THIN_WHITE: 160, THIN_BLUE: 161, THIN_GREEN: 162, THIN_BLACK: 163, MIRROR: 164,
         EGG_FISH: 165, EGG_PIG: 166, EGG_COW: 167,
         LANTERN: 168, HANGING_LAMP: 169, STAIR: 170, CABINET: 171,
@@ -1244,7 +1245,7 @@
     ]);
 
     const ITEM_ONLY_BLOCKS = new Set([
-        BLOCK.STICK, BLOCK.WOODEN_PICKAXE, BLOCK.WOODEN_AXE, BLOCK.WOODEN_SHOVEL,
+        BLOCK.STICK, BLOCK.WOODEN_PICKAXE, BLOCK.IRON_PICKAXE, BLOCK.WOODEN_AXE, BLOCK.WOODEN_SHOVEL,
         BLOCK.BOW_ARROW, BLOCK.FISHING_ROD, BLOCK.RAW_MEAT, BLOCK.RAW_FISH,
         BLOCK.EGG_FISH, BLOCK.EGG_PIG, BLOCK.EGG_COW
     ]);
@@ -1406,6 +1407,7 @@
 
         [BLOCK.STICK]:               { name: 'Stick',               solid: false, transparent: true,  hardness: 0,    tool: null,      colors: ['#a16207','#78350f','#d97706'], pattern: 'stick' },
         [BLOCK.WOODEN_PICKAXE]:      { name: 'Pickaxe Kayu',        solid: false, transparent: true,  hardness: 0,    tool: null,      colors: ['#a16207','#64748b','#d97706'], pattern: 'pickaxe' },
+        [BLOCK.IRON_PICKAXE]:        { name: 'Pikaxe Besi',        solid: false, transparent: true,  hardness: 0,    tool: null,      colors: ['#e2e8f0','#64748b','#cbd5e1'], pattern: 'pickaxe' },
         [BLOCK.WOODEN_AXE]:          { name: 'Axe Kayu',            solid: false, transparent: true,  hardness: 0,    tool: null,      colors: ['#a16207','#94a3b8','#d97706'], pattern: 'axe' },
         [BLOCK.WOODEN_SHOVEL]:       { name: 'Shovel Kayu',         solid: false, transparent: true,  hardness: 0,    tool: null,      colors: ['#a16207','#94a3b8','#d97706'], pattern: 'shovel' },
         [BLOCK.BOW_ARROW]:           { name: 'Panah',               solid: false, transparent: true,  hardness: 0,    tool: null,      colors: ['#e2e8f0','#92400e','#f87171'], pattern: 'arrow' },
@@ -1647,7 +1649,7 @@
             ctx.beginPath(); ctx.moveTo(23, 17); ctx.lineTo(31, 12); ctx.lineTo(30, 16); ctx.lineTo(25, 21); ctx.closePath(); ctx.fill();
             return;
         }
-        if (id === BLOCK.WOODEN_PICKAXE) {
+        if ((id === BLOCK.WOODEN_PICKAXE || id === BLOCK.IRON_PICKAXE)) {
             stroke('#64748b', 4, 16, 9, 30, 15);
             stroke('#cbd5e1', 2, 17, 8, 29, 13);
             return;
@@ -1674,11 +1676,11 @@
         const wood = ['#a16207', '#d6a46b', '#78350f'];
         const steel = ['#94a3b8', '#e2e8f0', '#475569'];
         // Alat dulu (di belakang tangan)
-        if (id === BLOCK.WOODEN_AXE || id === BLOCK.WOODEN_PICKAXE || id === BLOCK.WOODEN_SHOVEL || id === BLOCK.SWORD_IRON) {
+        if (id === BLOCK.WOODEN_AXE || (id === BLOCK.WOODEN_PICKAXE || id === BLOCK.IRON_PICKAXE) || id === BLOCK.WOODEN_SHOVEL || id === BLOCK.SWORD_IRON) {
             for (let t = 0; t <= 9; t++) cell(16 + Math.round(t * 0.6), 12 - t, ...wood);
             if (id === BLOCK.WOODEN_AXE) {
                 for (let x = 19; x <= 24; x++) for (let y = 0; y <= 3; y++) cell(x, y, ...steel);
-            } else if (id === BLOCK.WOODEN_PICKAXE) {
+            } else if ((id === BLOCK.WOODEN_PICKAXE || id === BLOCK.IRON_PICKAXE)) {
                 [[19, 3], [20, 2], [21, 1], [22, 1], [23, 1], [24, 2], [25, 3], [18, 4]].forEach(([x, y]) => cell(x, y, ...steel));
             } else if (id === BLOCK.WOODEN_SHOVEL) {
                 for (let x = 20; x <= 24; x++) for (let y = 0; y <= 2; y++) cell(x, y, ...steel);
@@ -1745,12 +1747,12 @@
             armToolGroup.add(m);
         };
         const wood = 0xa16207, steel = 0xcbd5e1, steelDk = 0x64748b;
-        if (id === BLOCK.WOODEN_AXE || id === BLOCK.WOODEN_PICKAXE || id === BLOCK.WOODEN_SHOVEL) {
+        if (id === BLOCK.WOODEN_AXE || (id === BLOCK.WOODEN_PICKAXE || id === BLOCK.IRON_PICKAXE) || id === BLOCK.WOODEN_SHOVEL) {
             add(0.22, 2.2, 0.22, wood, 0, 0.9, 0);
             if (id === BLOCK.WOODEN_AXE) {
                 add(0.95, 0.8, 0.18, steel, 0.42, 1.9, 0);
                 add(0.5, 0.2, 0.19, steelDk, 0.2, 1.52, 0);
-            } else if (id === BLOCK.WOODEN_PICKAXE) {
+            } else if ((id === BLOCK.WOODEN_PICKAXE || id === BLOCK.IRON_PICKAXE)) {
                 add(1.5, 0.22, 0.2, steel, 0, 2.05, 0);
                 add(0.22, 0.42, 0.2, steelDk, 0.66, 1.8, 0);
                 add(0.22, 0.42, 0.2, steelDk, -0.66, 1.8, 0);
@@ -1790,7 +1792,7 @@
         ctx.clearRect(0, 0, 32, 32);
         ctx.imageSmoothingEnabled = false;
         const id = state.hotbar[state.selectedSlot];
-        if (id === BLOCK.WOODEN_AXE || id === BLOCK.WOODEN_PICKAXE || id === BLOCK.WOODEN_SHOVEL || id === BLOCK.SWORD_IRON) {
+        if (id === BLOCK.WOODEN_AXE || (id === BLOCK.WOODEN_PICKAXE || id === BLOCK.IRON_PICKAXE) || id === BLOCK.WOODEN_SHOVEL || id === BLOCK.SWORD_IRON) {
             drawTool3D(ctx, id);
         } else if (id === BLOCK.FISHING_ROD) {
             ctx.strokeStyle = '#78350f'; ctx.lineWidth = 3;
@@ -3350,8 +3352,11 @@
                         const nx = wx + face.dir[0];
                         const ny = y + face.dir[1];
                         const nz = wz + face.dir[2];
+                        // sisi air di batas chunk yang tetangganya belum dimuat dilewati, agar tidak jadi dinding palsu
+                        if (block === BLOCK.WATER && !chunks.has(chunkKey(Math.floor(nx / CHUNK_SIZE), Math.floor(nz / CHUNK_SIZE)))) continue;
                         const neighbor = getBlockWorld(nx, ny, nz);
 
+                        if (block === BLOCK.WATER && (neighbor === BLOCK.SEAGRASS || neighbor === BLOCK.CORAL)) continue;
                         if (neighbor !== BLOCK.AIR && !CUSTOM_PROP_BLOCKS.has(neighbor)) {
                             const nData = BLOCK_DATA[neighbor];
                             if (nData && !nData.transparent) continue;
@@ -3378,7 +3383,8 @@
                         if (isWaterBlk) {
                             let wd = 0;
                             for (let k = 0; k < 8 && getBlockWorld(wx, y - k, wz) === BLOCK.WATER; k++) wd++;
-                            waterTint = wd <= 2 ? [0.62, 0.8, 1.0] : (wd <= 5 ? [0.42, 0.66, 1.0] : [0.26, 0.5, 0.95]);
+                            // permukaan atas seragam (tidak berpetak); dinding tetap berwarna sesuai kedalaman
+                            waterTint = face.dir[1] > 0.5 ? [0.55, 0.78, 1.0] : (wd <= 2 ? [0.62, 0.8, 1.0] : (wd <= 5 ? [0.42, 0.66, 1.0] : [0.26, 0.5, 0.95]));
                         }
 
                         for (let i = 0; i < 4; i++) {
@@ -3832,16 +3838,49 @@
     }
 
     // Kotak-kotak bentuk kecil dalam koordinat lokal sel 0..1: [x0,x1,y0,y1,z0,z1]
+    // Daftar sisi keramik di satu sel (satu sel bisa punya beberapa sisi, mis. lantai + 2 dinding)
+    function thinTiles(meta) {
+        if (meta && Array.isArray(meta.tiles) && meta.tiles.length) return meta.tiles;
+        return [(meta && meta.n) || [0, 1, 0]];
+    }
+
+    // Raycast khusus keramik: sinar hanya kena jika menembus lempengan tipisnya
+    function thinTileRayHit(x, y, z, block, origin, dir, maxDist) {
+        const meta = state.propMeta[editKey(x, y, z)];
+        const boxes = shapeBoxes(block, meta, true);
+        const o = [origin.x - x, origin.y - y, origin.z - z];
+        const d = [dir.x, dir.y, dir.z];
+        let best = null;
+        boxes.forEach((b, i) => {
+            let t0 = -Infinity, t1 = Infinity, ok = true;
+            for (let a = 0; a < 3 && ok; a++) {
+                const lo = b[a * 2], hi = b[a * 2 + 1];
+                if (Math.abs(d[a]) < 1e-9) { if (o[a] < lo || o[a] > hi) ok = false; continue; }
+                let ta = (lo - o[a]) / d[a], tb = (hi - o[a]) / d[a];
+                if (ta > tb) { const sw = ta; ta = tb; tb = sw; }
+                t0 = Math.max(t0, ta); t1 = Math.min(t1, tb);
+                if (t0 > t1) ok = false;
+            }
+            if (!ok || t1 < 0) return;
+            const t = Math.max(t0, 0);
+            if (t <= maxDist && (!best || t < best.t)) best = { t, tile: i };
+        });
+        return best;
+    }
+
     function shapeBoxes(block, meta, forDraw) {
         meta = meta || {};
         if (THIN_TILE_BLOCKS.has(block)) {
             if (!forDraw) return []; // keramik & cermin hanya hiasan, bisa dilewati
-            const n = meta.n || [0, 1, 0];
             const t = 0.05;
-            const c = (a) => 0.5 - (n[a] || 0) * 0.475;
-            if (n[1] !== 0) return [[0, 1, c(1) - t / 2, c(1) + t / 2, 0, 1]];
-            if (n[0] !== 0) return [[c(0) - t / 2, c(0) + t / 2, 0, 1, 0, 1]];
-            return [[0, 1, 0, 1, c(2) - t / 2, c(2) + t / 2]];
+            const out = [];
+            for (const n of thinTiles(meta)) {
+                const c = (a) => 0.5 - (n[a] || 0) * 0.475;
+                if (n[1] !== 0) out.push([0, 1, c(1) - t / 2, c(1) + t / 2, 0, 1]);
+                else if (n[0] !== 0) out.push([c(0) - t / 2, c(0) + t / 2, 0, 1, 0, 1]);
+                else out.push([0, 1, 0, 1, c(2) - t / 2, c(2) + t / 2]);
+            }
+            return out;
         }
         if (POLE_BLOCKS.has(block)) return [[0.4, 0.6, 0, 1, 0.4, 0.6]];
         if (block === BLOCK.TABLE_1 || block === BLOCK.TABLE_2) {
@@ -4737,7 +4776,7 @@
 
     function getCurrentTool() {
         const id = state.hotbar[state.selectedSlot];
-        if (id === BLOCK.WOODEN_PICKAXE) return 'pickaxe';
+        if ((id === BLOCK.WOODEN_PICKAXE || id === BLOCK.IRON_PICKAXE)) return 'pickaxe';
         if (id === BLOCK.WOODEN_AXE) return 'axe';
         if (id === BLOCK.WOODEN_SHOVEL) return 'shovel';
         return null;
@@ -4906,7 +4945,9 @@
         while (dist <= maxDist) {
             const block = getBlockWorld(x, y, z);
             if (block !== BLOCK.AIR && block !== BLOCK.WATER) {
-                return { x, y, z, normal, block };
+                if (!THIN_TILE_BLOCKS.has(block)) return { x, y, z, normal, block };
+                const thinHit = thinTileRayHit(x, y, z, block, origin, dir, maxDist);
+                if (thinHit) return { x, y, z, normal, block, tile: thinHit.tile };
             }
             if (tMaxX < tMaxY) {
                 if (tMaxX < tMaxZ) { x += stepX; dist = tMaxX; tMaxX += tDeltaX; normal = [-stepX,0,0]; }
@@ -4924,7 +4965,7 @@
         if (!data || data.hardness <= 0) return 0.14;
         let mult = 1;
         const tool = getCurrentTool();
-        if (tool && data.tool === tool) mult = 0.35;
+        if (tool && data.tool === tool) mult = state.hotbar[state.selectedSlot] === BLOCK.IRON_PICKAXE ? 0.15 : 0.35;
         else if (tool) mult = 0.7;
         return Math.max(0.18, data.hardness * mult * 0.42);
     }
@@ -4964,6 +5005,31 @@
         if (!currentTarget) return;
         const { x, y, z, block } = currentTarget;
         if (block === BLOCK.WATER || block === BLOCK.BEDROCK) return;
+        if (THIN_TILE_BLOCKS.has(block)) {
+            const tkey = editKey(x, y, z);
+            const tlist = thinTiles(state.propMeta[tkey]).slice();
+            if (tlist.length > 1) {
+                const idx = currentTarget.tile !== undefined ? currentTarget.tile : tlist.length - 1;
+                tlist.splice(idx, 1);
+                state.propMeta[tkey] = { n: tlist[0], tiles: tlist };
+                buildChunkMesh(Math.floor(x / CHUNK_SIZE), Math.floor(z / CHUNK_SIZE));
+                if (state.gameMode === 'SURVIVAL' && BLOCK_DATA[block]) {
+                    state.inventory[block] = (state.inventory[block] || 0) + 1;
+                    if (state.hotbar[state.selectedSlot] === block) {
+                        state.hotbarCount[state.selectedSlot] = Math.min(64, (state.hotbarCount[state.selectedSlot] || 0) + 1);
+                        renderHotbar();
+                    }
+                }
+                triggerArmSwing();
+                SoundFX.breakBlock();
+                spawnBreakParticles(x, y, z, block);
+                state.breakHoldTimer = 0;
+                state.breakProgress = 0;
+                state.breakTargetKey = null;
+                document.getElementById('break-progress').style.display = 'none';
+                return;
+            }
+        }
         if (block === BLOCK.TNT) {
             primeTNT(x, y, z, 2.6);
             cancelBreakingState();
@@ -5123,8 +5189,8 @@
         for (const c of creatures) scene.remove(c.mesh);
         creatures.length = 0;
         lastPlayerChunkX = NaN; lastPlayerChunkZ = NaN;
-        updateChunksAroundPlayer(true);
         if (dim === 'nether') ensureNetherGate();
+        updateChunksAroundPlayer(true);
         for (const g of (state.portalGates || [])) g.mesh.visible = dim === 'overworld';
         for (const g of (state.netherGates || [])) g.mesh.visible = dim === 'nether';
     }
@@ -5133,11 +5199,11 @@
         if (state.netherGates && state.netherGates.length) return state.netherGates[0];
         const iy0 = 20;
         for (let x = -3; x <= 4; x++) for (let z = -3; z <= 4; z++) {
-            setBlockWorld(x, iy0 - 2, z, BLOCK.STONE);
-            for (let y = iy0 - 1; y <= iy0 + 4; y++) setBlockWorld(x, y, z, BLOCK.AIR);
+            setBlockRaw(x, iy0 - 2, z, BLOCK.STONE);
+            for (let y = iy0 - 1; y <= iy0 + 4; y++) setBlockRaw(x, y, z, BLOCK.AIR);
         }
         for (let y = iy0 - 1; y <= iy0 + 3; y++) for (let x = -1; x <= 2; x++) {
-            if (y === iy0 - 1 || y === iy0 + 3 || x === -1 || x === 2) setBlockWorld(x, y, 0, BLOCK.OBSIDIAN);
+            if (y === iy0 - 1 || y === iy0 + 3 || x === -1 || x === 2) setBlockRaw(x, y, 0, BLOCK.OBSIDIAN);
         }
         const cells = [];
         for (let i = 0; i < 2; i++) for (let j = 0; j < 3; j++) cells.push(i + ',' + (iy0 + j) + ',0');
@@ -5154,21 +5220,38 @@
         const fx = Math.floor(player.pos.x), fz = Math.floor(player.pos.z);
         const fy = Math.floor(player.pos.y + 0.9);
         const key = fx + ',' + fy + ',' + fz;
+        // deteksi masuk pakai kotak area bingkai (lebih longgar dari sel tepat)
+        const inGate = g => {
+            if (!g.box) {
+                const xs = [], ys = [], zs = [];
+                for (const k of g.cells) { const [cx, cy, cz] = k.split(',').map(Number); xs.push(cx); ys.push(cy); zs.push(cz); }
+                g.box = { x0: Math.min(...xs) - 0.3, x1: Math.max(...xs) + 1.3, y0: Math.min(...ys), y1: Math.max(...ys) + 1.0, z0: Math.min(...zs) - 0.3, z1: Math.max(...zs) + 1.3 };
+            }
+            const bx = g.box, px = player.pos.x, pz = player.pos.z, pyc = player.pos.y + 0.9;
+            return px >= bx.x0 && px <= bx.x1 && pz >= bx.z0 && pz <= bx.z1 && pyc >= bx.y0 && pyc <= bx.y1;
+        };
+
+        if (state.portalStayOut) {
+            const inside = [...(state.portalGates || []), ...(state.netherGates || [])].some(g => inGate(g));
+            if (inside) return;
+            state.portalStayOut = false;
+        }
 
         if (state.dimension === 'overworld') {
-            const neraka = (state.portalGates || []).find(g => g.kind === 'neraka' && g.cells.has(key));
+            const neraka = (state.portalGates || []).find(g => g.kind === 'neraka' && inGate(g));
             if (neraka) {
                 state.overworldReturn = { x: neraka.exit.x + 0.5, y: neraka.exit.y, z: neraka.exit.z + 0.5 };
                 player.pos.x = 0.5; player.pos.y = 20; player.pos.z = 0.5;
                 player.vel.y = 0;
                 switchDimension('nether');
                 state.portalCooldown = 2.0;
+                state.portalStayOut = true;
                 showToast('Masuk dunia neraka');
                 return;
             }
             const gates = (state.portalGates || []).filter(g => g.kind !== 'neraka');
             if (gates.length < 2) return;
-            const idx = gates.findIndex(g => g.cells.has(key));
+            const idx = gates.findIndex(g => inGate(g));
             if (idx < 0) return;
             const target = idx === 0 ? gates[gates.length - 1] : gates[0];
             player.pos.x = target.exit.x + 0.5;
@@ -5176,15 +5259,17 @@
             player.pos.z = target.exit.z + 0.5;
             player.vel.y = 0;
             state.portalCooldown = 2.0;
+            state.portalStayOut = true;
             showToast(idx === 0 ? 'Kembali ke portal lain' : 'Pulang lewat portal rumah');
         } else {
             const ng = (state.netherGates || [])[0];
-            if (!ng || !ng.cells.has(key)) return;
+            if (!ng || !inGate(ng)) return;
             const r = state.overworldReturn || { x: 0.5, y: 20, z: 0.5 };
             player.pos.x = r.x; player.pos.y = r.y; player.pos.z = r.z;
             player.vel.y = 0;
             switchDimension('overworld');
             state.portalCooldown = 2.0;
+            state.portalStayOut = true;
             showToast('Kembali ke dunia utama');
         }
     }
@@ -5268,6 +5353,32 @@
         const overlap = !isNonSolidPlace && ((nx+1 > pMinX && nx < pMaxX) && (ny+1 > pMinY && ny < pMaxY) && (nz+1 > pMinZ && nz < pMaxZ));
 
         const targetSpace = getBlockWorld(nx, ny, nz);
+        if (!overlap && THIN_TILE_BLOCKS.has(targetSpace)) {
+            if (targetSpace !== selected || !THIN_TILE_BLOCKS.has(selected)) {
+                showToast('Sisi ini sudah ada blok lain. Pasang di sisi lain.');
+                return;
+            }
+            const tkey = editKey(nx, ny, nz);
+            const tlist = thinTiles(state.propMeta[tkey]).slice();
+            const isZero = normal[0] === 0 && normal[1] === 0 && normal[2] === 0;
+            const dup = tlist.some(n => n[0] === normal[0] && n[1] === normal[1] && n[2] === normal[2]);
+            if (isZero || dup) { showToast('Sisi ini sudah ada keramiknya'); return; }
+            if (tlist.length >= 6) { showToast('Sudut ini sudah penuh keramik'); return; }
+            tlist.push([normal[0], normal[1], normal[2]]);
+            state.propMeta[tkey] = { n: tlist[0], tiles: tlist };
+            buildChunkMesh(Math.floor(nx / CHUNK_SIZE), Math.floor(nz / CHUNK_SIZE));
+            SoundFX.placeBlock();
+            if (state.gameMode === 'SURVIVAL') {
+                state.hotbarCount[state.selectedSlot]--;
+                if (state.inventory[selected]) state.inventory[selected] = Math.max(0, state.inventory[selected] - 1);
+                if (state.hotbarCount[state.selectedSlot] <= 0) {
+                    state.hotbar[state.selectedSlot] = BLOCK.AIR;
+                    state.hotbarCount[state.selectedSlot] = 0;
+                }
+                renderHotbar();
+            }
+            return;
+        }
         if (!overlap && (targetSpace === BLOCK.AIR || targetSpace === BLOCK.WATER)) {
             const axis = Math.abs(Math.sin(player.yaw)) >= Math.abs(Math.cos(player.yaw)) ? 'x' : 'z';
             const dirX = axis === 'x' ? (Math.sign(Math.sin(player.yaw)) || 1) : 0;
@@ -5280,7 +5391,8 @@
             } else if (selected === BLOCK.TORCH) {
                 state.propMeta[editKey(nx, ny, nz)] = { wallX: normal[1] === 0 ? -normal[0] : 0, wallZ: normal[1] === 0 ? -normal[2] : 0 };
             } else if (THIN_TILE_BLOCKS.has(selected)) {
-                state.propMeta[editKey(nx, ny, nz)] = { n: [normal[0], normal[1], normal[2]] };
+                const first = [normal[0], normal[1], normal[2]];
+                state.propMeta[editKey(nx, ny, nz)] = { n: first, tiles: [first] };
             } else if (selected === BLOCK.STAIR) {
                 state.propMeta[editKey(nx, ny, nz)] = { dirX, dirZ };
             } else if (selected === BLOCK.FENCE) {
@@ -5955,7 +6067,16 @@
                 currentTarget = raycastVoxel(REACH_DISTANCE);
                 if (currentTarget && targetBox) {
                     targetBox.visible = true;
-                    targetBox.position.set(currentTarget.x+0.5, currentTarget.y+0.5, currentTarget.z+0.5);
+                    const tb = currentTarget.tile !== undefined
+                        ? shapeBoxes(currentTarget.block, state.propMeta[editKey(currentTarget.x, currentTarget.y, currentTarget.z)], true)[currentTarget.tile]
+                        : null;
+                    if (tb) {
+                        targetBox.position.set(currentTarget.x + (tb[0] + tb[1]) / 2, currentTarget.y + (tb[2] + tb[3]) / 2, currentTarget.z + (tb[4] + tb[5]) / 2);
+                        targetBox.scale.set((tb[1] - tb[0] + 0.02) / 1.01, (tb[3] - tb[2] + 0.02) / 1.01, (tb[5] - tb[4] + 0.02) / 1.01);
+                    } else {
+                        targetBox.position.set(currentTarget.x+0.5, currentTarget.y+0.5, currentTarget.z+0.5);
+                        targetBox.scale.set(1, 1, 1);
+                    }
                 } else if (targetBox) targetBox.visible = false;
 
                 if (state.isBreaking && currentTarget) {
@@ -6469,6 +6590,428 @@
         console.error(e.error || e.message);
         showMainMenu();
     });
-    </script>
+    
+// ===================== PATCH RUMPUT LAUT REALISTIS =====================
+(function patchRealisticSeagrass() {
+    if (typeof BLOCK === 'undefined' || typeof BLOCK.SEAGRASS === 'undefined') return;
+
+    if (typeof CUSTOM_PROP_BLOCKS !== 'undefined' && CUSTOM_PROP_BLOCKS.add) {
+        CUSTOM_PROP_BLOCKS.add(BLOCK.SEAGRASS);
+    }
+
+    // Material dibagi (5 varian warna) agar draw call di laut tidak membengkak
+    const SEAGRASS_MATS = [];
+    for (let k = 0; k < 5; k++) {
+        SEAGRASS_MATS.push(new THREE.MeshLambertMaterial({
+            color: new THREE.Color().setHSL(0.37 + (k - 2) * 0.02, 0.72, 0.36 + k * 0.025),
+            side: THREE.DoubleSide,
+            transparent: true,
+            opacity: 0.94,
+            alphaTest: 0.1
+        }));
+    }
+
+    const SEAGRASS_REG = [];
+    let seagrassTick = 0;
+
+    function createRealisticSeagrassGroup(wx, wy, wz) {
+        const group = new THREE.Group();
+        group.position.set(wx + 0.5, wy, wz + 0.5);
+        const seed = Math.abs(Math.sin(wx * 12.9898 + wy * 78.233 + wz * 37.719) * 43758.5453);
+        const rand = (n) => ((seed * (n + 1.37)) % 1 + 1) % 1;
+
+        const hasWaterAbove = typeof getBlockWorld === 'function' && getBlockWorld(wx, wy + 1, wz) === BLOCK.WATER;
+        const bladeCount = hasWaterAbove ? 5 : 4;
+        const blades = [];
+
+        for (let i = 0; i < bladeCount; i++) {
+            const h = hasWaterAbove
+                ? (0.55 + rand(i * 3 + 1) * 0.65)
+                : (0.32 + rand(i * 3 + 1) * 0.42);
+            const w = 0.07 + rand(i * 3 + 2) * 0.05;
+
+            // Segmen vertikal agar helai bisa melengkung organik
+            const geo = new THREE.PlaneGeometry(w, h, 1, 3);
+            geo.translate(0, h / 2, 0);
+
+            const mat = SEAGRASS_MATS[Math.floor(rand(i * 7 + 3) * 5) % 5];
+
+            const blade = new THREE.Mesh(geo, mat);
+            const ox = (rand(i * 11 + 1) - 0.5) * 0.52;
+            const oz = (rand(i * 11 + 2) - 0.5) * 0.52;
+            const baseYaw = rand(i * 11 + 4) * Math.PI * 2;
+            const lean = 0.08 + rand(i * 11 + 5) * 0.18;
+
+            blade.position.set(ox, 0, oz);
+            blade.rotation.y = baseYaw;
+            blade.rotation.x = lean;
+
+            // Simpan posisi awal vertex untuk animasi gelombang arus
+            const posAttr = geo.attributes.position;
+            const basePositions = new Float32Array(posAttr.array);
+            blade.userData = {
+                basePositions,
+                phase: rand(i * 13 + 7) * Math.PI * 2,
+                speed: 1.6 + rand(i * 17 + 2) * 1.1,
+                swayAmp: 0.03 + rand(i * 19 + 4) * 0.04,
+                height: h
+            };
+
+            group.add(blade);
+            blades.push(blade);
+        }
+
+        group.userData.isSeagrassGroup = true;
+        group.userData.blades = blades;
+        SEAGRASS_REG.push(group);
+        return group;
+    }
+
+    // Kaitkan ke createCustomPropMesh
+    if (typeof createCustomPropMesh === 'function' && !createCustomPropMesh.__seagrassHooked) {
+        const origProp = createCustomPropMesh;
+        createCustomPropMesh = function (blockId, wx, wy, wz, meta) {
+            if (blockId === BLOCK.SEAGRASS) {
+                return createRealisticSeagrassGroup(wx, wy, wz);
+            }
+            return origProp.apply(this, arguments);
+        };
+        createCustomPropMesh.__seagrassHooked = true;
+    }
+
+    // Pastikan SEAGRASS tidak dirender sebagai blok kubus transparan di buildChunkMesh
+    if (typeof buildChunkMesh === 'function' && !buildChunkMesh.__seagrassHooked) {
+        const origBuild = buildChunkMesh;
+        buildChunkMesh = function (cx, cz) {
+            const prevTrans = BLOCK_DATA[BLOCK.SEAGRASS] ? BLOCK_DATA[BLOCK.SEAGRASS].transparent : undefined;
+            if (BLOCK_DATA[BLOCK.SEAGRASS]) BLOCK_DATA[BLOCK.SEAGRASS].transparent = false;
+            try {
+                return origBuild.apply(this, arguments);
+            } finally {
+                if (BLOCK_DATA[BLOCK.SEAGRASS] && prevTrans !== undefined) {
+                    BLOCK_DATA[BLOCK.SEAGRASS].transparent = prevTrans;
+                }
+            }
+        };
+        buildChunkMesh.__seagrassHooked = true;
+    }
+
+    // Animasi goyangan rumput laut pada setiap frame render
+    // Goyang hanya rumput laut yang dekat pemain, dan hanya setiap 2 frame agar HP tidak berat
+    function swaySeagrass(timeSec) {
+        const px = player.pos.x, pz = player.pos.z;
+        for (let i = SEAGRASS_REG.length - 1; i >= 0; i--) {
+            const g = SEAGRASS_REG[i];
+            if (!g.parent || !g.parent.parent) { SEAGRASS_REG.splice(i, 1); continue; }
+            const dx = g.position.x - px, dz = g.position.z - pz;
+            if (dx * dx + dz * dz > 400) continue;
+            for (const blade of g.userData.blades) {
+                const d = blade.userData;
+                const posAttr = blade.geometry.attributes.position;
+                const arr = posAttr.array, base = d.basePositions;
+                for (let v = 0; v < arr.length; v += 3) {
+                    const ratio = d.height > 0 ? Math.max(0, base[v + 1] / d.height) : 0;
+                    const wave = Math.sin(timeSec * d.speed + d.phase + ratio * 2.2) * d.swayAmp * (ratio * ratio);
+                    arr[v] = base[v] + wave;
+                    arr[v + 2] = base[v + 2] + wave * 0.5;
+                }
+                posAttr.needsUpdate = true;
+            }
+        }
+    }
+
+    if (typeof animate === 'function' && !animate.__seagrassHooked) {
+        const origAnimate = animate;
+        animate = function () {
+            if ((seagrassTick++ & 1) === 0 && typeof player !== 'undefined') {
+                swaySeagrass(performance.now() * 0.001);
+            }
+            return origAnimate.apply(this, arguments);
+        };
+        animate.__seagrassHooked = true;
+    }
+})();
+
+
+// ===================== PATCH DUDUK PAS (ANTI TEMBUS KURSI) =====================
+(function patchChairSittingExact() {
+    function ensureKneeRigOnCharacter() {
+        const g = typeof playerModelGroup !== 'undefined' ? playerModelGroup : null;
+        if (!g || g.userData.kneeRigPatched) return;
+
+        // Cari legL & legR yang merupakan anak langsung playerModelGroup
+        const legCandidates = [];
+        g.traverse((obj) => {
+            if (obj === g) return;
+            if (obj.isGroup && obj.children && obj.children.length === 1) {
+                const child = obj.children[0];
+                const h = child.geometry && child.geometry.parameters ? child.geometry.parameters.height : 0;
+                // Kaki asli biasanya tinggi ~0.6 dan berada di sisi kiri/kanan (|x| ~ 0.12 - 0.16)
+                if (child.isMesh && Math.abs(obj.position.x) > 0.05 && Math.abs(obj.position.x) < 0.35 && h >= 0.45 && h <= 0.85) {
+                    legCandidates.push({ leg: obj, mesh: child });
+                }
+            }
+        });
+
+        legCandidates.forEach(({ leg, mesh }) => {
+            if (leg.userData.kneePivot) return;
+
+            const totalH = (mesh.geometry && mesh.geometry.parameters && mesh.geometry.parameters.height) || 0.6;
+            const w = (mesh.geometry && mesh.geometry.parameters && mesh.geometry.parameters.width) || 0.22;
+            const d = (mesh.geometry && mesh.geometry.parameters && mesh.geometry.parameters.depth) || 0.24;
+            const mat = mesh.material;
+
+            // Ubah mesh lama menjadi bagian PAHA (setengah panjang atas)
+            const thighLen = totalH * 0.5;
+            mesh.geometry.dispose();
+            mesh.geometry = new THREE.BoxGeometry(w, thighLen, d);
+            mesh.position.set(0, -thighLen * 0.5, 0);
+
+            // Buat pivot LUTUT di ujung bawah paha
+            const kneePivot = new THREE.Group();
+            kneePivot.position.set(0, -thighLen, 0);
+
+            // Buat BETIS menggantung ke bawah dari lutut
+            const shinLen = totalH * 0.5;
+            const shinMesh = new THREE.Mesh(new THREE.BoxGeometry(w, shinLen, d), mat);
+            shinMesh.position.set(0, -shinLen * 0.5, 0);
+            shinMesh.castShadow = mesh.castShadow;
+            shinMesh.receiveShadow = mesh.receiveShadow;
+
+            kneePivot.add(shinMesh);
+            leg.add(kneePivot);
+
+            leg.userData.kneePivot = kneePivot;
+            leg.userData.thighLen = thighLen;
+        });
+
+        // Simpan referensi legL & legR jika belum ada di scope global
+        if (legCandidates.length >= 2) {
+            legCandidates.sort((a, b) => a.leg.position.x - b.leg.position.x);
+            if (typeof legL === 'undefined' || !legL) window.legL = legCandidates[0].leg;
+            if (typeof legR === 'undefined' || !legR) window.legR = legCandidates[1].leg;
+        }
+
+        g.userData.kneeRigPatched = true;
+    }
+
+    function applyExactSittingPose() {
+        if (typeof state === 'undefined' || !state.isSitting) return;
+        if (typeof player === 'undefined' || typeof playerModelGroup === 'undefined' || !playerModelGroup) return;
+
+        ensureKneeRigOnCharacter();
+
+        const g = playerModelGroup;
+        const sy = typeof state.poseYaw === 'number' ? state.poseYaw : 0;
+
+        // Pangkal pinggul/kaki karakter diletakkan pas di atas permukaan dudukan kursi (~0.48 blok dari dasar blok kursi)
+        const chairSeatTopY = Math.floor(player.pos.y) + 0.48;
+        const hipLocalY = 0.6; // jarak pangkal paha ke dasar grup karakter
+        g.position.set(player.pos.x, chairSeatTopY - hipLocalY, player.pos.z);
+        g.rotation.set(0, sy + Math.PI, 0);
+
+        const legs = [];
+        if (typeof legL !== 'undefined' && legL) legs.push(legL);
+        if (typeof legR !== 'undefined' && legR) legs.push(legR);
+
+        legs.forEach((leg) => {
+            // Paha mengarah ke depan sejajar dudukan kursi, lalu lutut menekuk 90 derajat ke bawah
+            leg.rotation.x = -Math.PI * 0.5;
+            leg.rotation.y = 0;
+            leg.rotation.z = 0;
+            if (leg.userData && leg.userData.kneePivot) {
+                leg.userData.kneePivot.rotation.x = Math.PI * 0.5;
+                leg.userData.kneePivot.rotation.y = 0;
+                leg.userData.kneePivot.rotation.z = 0;
+            }
+        });
+    }
+
+    if (typeof sitOnChair === 'function' && !sitOnChair.__exactSitHooked) {
+        const origSit = sitOnChair;
+        sitOnChair = function (x, y, z) {
+            const res = origSit.apply(this, arguments);
+            if (typeof player !== 'undefined') {
+                player.pos.x = x + 0.5;
+                player.pos.y = y + 0.48;
+                player.pos.z = z + 0.5;
+                if (player.vel) {
+                    player.vel.x = 0;
+                    player.vel.y = 0;
+                    player.vel.z = 0;
+                }
+            }
+            applyExactSittingPose();
+            return res;
+        };
+        sitOnChair.__exactSitHooked = true;
+    }
+
+    if (typeof applyPlayerPose === 'function' && !applyPlayerPose.__exactSitHooked) {
+        const origPose = applyPlayerPose;
+        applyPlayerPose = function () {
+            const res = origPose.apply(this, arguments);
+            applyExactSittingPose();
+            return res;
+        };
+        applyPlayerPose.__exactSitHooked = true;
+    }
+
+    if (typeof updatePlayerAnimations === 'function' && !updatePlayerAnimations.__exactSitHooked) {
+        const origAnim = updatePlayerAnimations;
+        updatePlayerAnimations = function (dt) {
+            const res = origAnim.apply(this, arguments);
+            if (typeof state !== 'undefined' && !state.isSitting) {
+                ensureKneeRigOnCharacter();
+                const legs = [];
+                if (typeof legL !== 'undefined' && legL) legs.push(legL);
+                if (typeof legR !== 'undefined' && legR) legs.push(legR);
+                legs.forEach((leg) => {
+                    if (leg.userData && leg.userData.kneePivot) {
+                        leg.userData.kneePivot.rotation.x = 0;
+                    }
+                });
+            }
+            applyExactSittingPose();
+            return res;
+        };
+        updatePlayerAnimations.__exactSitHooked = true;
+    }
+})();
+
+
+// ===================== PATCH SHADER (BAYANGAN + KILAU BASAH + TOMBOL ON/OFF) =====================
+(function patchShaderLook() {
+    const SHADER = { on: true };
+    const SHADER_WET = { value: 0.6 };
+    let phongSolid = null;
+    let shaderFrame = 0;
+
+    try {
+        const saved = localStorage.getItem('rezz_shader');
+        if (saved === 'off') SHADER.on = false;
+    } catch (e) { /* penyimpanan diblokir: pakai default */ }
+
+    function buildPhongSolid(atlas) {
+        const m = new THREE.MeshPhongMaterial({
+            map: atlas,
+            vertexColors: true,
+            specular: SHADER.on ? 0x666666 : 0x000000,
+            shininess: 60
+        });
+        m.onBeforeCompile = (sh) => {
+            sh.uniforms.uWet = SHADER_WET;
+            sh.fragmentShader = 'uniform float uWet;\n' + sh.fragmentShader.replace(
+                '#include <tonemapping_fragment>',
+                [
+                    'float rimF = 1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0);',
+                    'float rimP = pow(rimF, 3.0);',
+                    'vec3 sheen = vec3(0.55, 0.72, 0.95) * rimP * 0.5;',
+                    'vec3 oil = 0.5 + 0.5 * cos(6.2831 * (rimF * 1.2 + vec3(0.0, 0.33, 0.67)));',
+                    'gl_FragColor.rgb += (sheen + oil * rimP * 0.18) * uWet;',
+                    '#include <tonemapping_fragment>'
+                ].join('\n')
+            );
+        };
+        return m;
+    }
+
+    function setCasters(obj, on) {
+        if (!obj) return;
+        if (obj.isMesh) obj.castShadow = on;
+        if (obj.traverse) obj.traverse((m) => { if (m.isMesh) m.castShadow = on; });
+    }
+
+    function applyCasters() {
+        for (const ch of chunks.values()) {
+            if (ch.solidMesh) { ch.solidMesh.castShadow = SHADER.on; ch.solidMesh.receiveShadow = true; }
+            if (ch.propGroup) setCasters(ch.propGroup, SHADER.on);
+        }
+        if (typeof playerModelGroup !== 'undefined') setCasters(playerModelGroup, SHADER.on);
+        if (typeof creatures !== 'undefined') for (const c of creatures) setCasters(c.mesh, SHADER.on);
+    }
+
+    function setShader(on) {
+        SHADER.on = on;
+        SHADER_WET.value = on ? 0.6 : 0;
+        if (phongSolid) phongSolid.specular.set(on ? 0x666666 : 0x000000);
+        if (sunLight) sunLight.castShadow = on;
+        applyCasters();
+        const b = document.getElementById('btn-shader');
+        if (b) b.textContent = on ? 'SHADER: NYALA' : 'SHADER: MATI';
+        try { localStorage.setItem('rezz_shader', on ? 'on' : 'off'); } catch (e) { /* abaikan */ }
+    }
+
+    // Pasang material kilau dan bayangan setiap kali dunia dibuat ulang
+    if (typeof initThreeEngine === 'function' && !initThreeEngine.__shaderHooked) {
+        const origInit = initThreeEngine;
+        initThreeEngine = function () {
+            const res = origInit.apply(this, arguments);
+            if (renderer && sunLight && solidMaterial) {
+                const atlas = solidMaterial.map;
+                phongSolid = buildPhongSolid(atlas);
+                solidMaterial = phongSolid;
+
+                renderer.shadowMap.enabled = true;
+                renderer.shadowMap.type = THREE.PCFShadowMap;
+                sunLight.castShadow = SHADER.on;
+                sunLight.shadow.mapSize.set(1024, 1024);
+                const sc = sunLight.shadow.camera;
+                sc.left = -34; sc.right = 34; sc.top = 34; sc.bottom = -34;
+                sc.near = 1; sc.far = 190;
+                sc.updateProjectionMatrix();
+                sunLight.shadow.bias = -0.0006;
+                sunLight.shadow.normalBias = 0.03;
+                scene.add(sunLight.target);
+            }
+            return res;
+        };
+        initThreeEngine.__shaderHooked = true;
+    }
+
+    // Tiap chunk baru ikut mendapat bayangan
+    if (typeof buildChunkMesh === 'function' && !buildChunkMesh.__shaderHooked) {
+        const origBuild = buildChunkMesh;
+        buildChunkMesh = function (cx, cz) {
+            const res = origBuild.apply(this, arguments);
+            const ch = chunks.get(chunkKey(cx, cz));
+            if (ch) {
+                if (ch.solidMesh) { ch.solidMesh.castShadow = SHADER.on; ch.solidMesh.receiveShadow = true; }
+                if (ch.transMesh) ch.transMesh.receiveShadow = true;
+                if (ch.propGroup) { setCasters(ch.propGroup, SHADER.on); ch.propGroup.traverse((m) => { if (m.isMesh) m.receiveShadow = true; }); }
+            }
+            return res;
+        };
+        buildChunkMesh.__shaderHooked = true;
+    }
+
+    // Matahari dan area bayangan mengikuti pemain setiap frame
+    if (typeof animate === 'function' && !animate.__shaderHooked) {
+        const origAnimate = animate;
+        animate = function () {
+            const res = origAnimate.apply(this, arguments);
+            if (sunLight && player && renderer) {
+                const dir = sunLight.position.clone().normalize();
+                sunLight.target.position.set(player.pos.x, player.pos.y + 1, player.pos.z);
+                sunLight.position.copy(sunLight.target.position).addScaledVector(dir, 90);
+                sunLight.target.updateMatrixWorld();
+            }
+            shaderFrame++;
+            if (SHADER.on && shaderFrame % 30 === 0) applyCasters();
+            return res;
+        };
+        animate.__shaderHooked = true;
+    }
+
+    // Tombol ON/OFF di pojok kanan atas, di bawah tombol MENU
+    const btn = document.createElement('button');
+    btn.id = 'btn-shader';
+    btn.textContent = SHADER.on ? 'SHADER: NYALA' : 'SHADER: MATI';
+    btn.style.cssText = 'position:fixed;top:64px;right:10px;z-index:50;font:11px monospace;padding:6px 8px;background:#0f172a;color:#67e8f9;border:2px solid #22d3ee;cursor:pointer;';
+    btn.addEventListener('click', (e) => { e.stopPropagation(); setShader(!SHADER.on); });
+    document.body.appendChild(btn);
+})();
+
+</script>
 </body>
 </html>
