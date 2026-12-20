@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>REZZ CRAFT - 3D Voxel Sandbox</title>
     <style>
         * {
@@ -896,11 +896,19 @@
                 </select>
             </div>
             <div class="setting-row">
-                <label>Suara</label>
+                <label>Efek Suara</label>
                 <select id="set-sound">
                     <option value="on" selected>Aktif</option>
                     <option value="off">Mati</option>
                 </select>
+            </div>
+            <div class="setting-row">
+                <label>Volume Efek</label>
+                <input type="range" id="set-vol-sfx" min="0" max="100" step="5" value="100">
+            </div>
+            <div class="setting-row">
+                <label>Volume Musik</label>
+                <input type="range" id="set-vol-music" min="0" max="100" step="5" value="50">
             </div>
             <div class="setting-row">
                 <label>Mode</label>
@@ -971,6 +979,7 @@
             <button id="btn-hud-save" class="hud-icon-btn">SIMPAN</button>
             <button id="btn-hud-inv" class="hud-icon-btn">TAS</button>
             <button id="btn-hud-pause" class="hud-icon-btn">MENU</button>
+            <button id="btn-hud-fs" class="hud-icon-btn">LAYAR PENUH</button>
             <button id="btn-hud-hide" class="hud-icon-btn">SEMBUNYIKAN UI</button>
         </div>
 
@@ -1240,7 +1249,7 @@
         BOAT: 261,
         KAYU_TEBANG: 262, KAYU_JATI: 263, KAYU_JATI_KUPAS: 264, BLOK_BAMBU: 265,
         THIN_WHITE: 160, THIN_BLUE: 161, THIN_GREEN: 162, THIN_BLACK: 163, MIRROR: 164,
-        EGG_FISH: 165, EGG_PIG: 166, EGG_COW: 167,
+        EGG_FISH: 165, EGG_PIG: 166, EGG_COW: 167, EGG_CAT: 341,
         LANTERN: 168, HANGING_LAMP: 169, STAIR: 170, CABINET: 171,
         POLE_RED: 172, POLE_BLUE: 173, POLE_WHITE: 174, POLE_BLACK: 175,
         DOUBLE_DOOR_2: 228, GATE_WOOD: 229, GATE_IRON: 230,
@@ -1263,7 +1272,7 @@
     const ITEM_ONLY_BLOCKS = new Set([
         BLOCK.KAPAK, BLOCK.MATCH, BLOCK.STICK, BLOCK.WOODEN_PICKAXE, BLOCK.IRON_PICKAXE, BLOCK.WOODEN_AXE, BLOCK.WOODEN_SHOVEL,
         BLOCK.BOW_ARROW, BLOCK.FISHING_ROD, BLOCK.RAW_MEAT, BLOCK.RAW_FISH,
-        BLOCK.EGG_FISH, BLOCK.EGG_PIG, BLOCK.EGG_COW
+        BLOCK.EGG_FISH, BLOCK.EGG_PIG, BLOCK.EGG_COW, BLOCK.EGG_CAT
     ]);
 
     const BLOCK_DATA = {
@@ -1450,9 +1459,10 @@
         [BLOCK.THIN_GREEN]:  { name: 'Keramik Hijau', solid: false, transparent: true, hardness: 0.3, tool: 'pickaxe', colors: ['#22c55e','#15803d','#86efac'] },
         [BLOCK.THIN_BLACK]:  { name: 'Keramik Hitam', solid: false, transparent: true, hardness: 0.3, tool: 'pickaxe', colors: ['#1f2937','#111827','#4b5563'] },
         [BLOCK.MIRROR]:      { name: 'Cermin Tipis',  solid: false, transparent: true, hardness: 0.3, tool: 'pickaxe', colors: ['#cbd5e1','#94a3b8','#f1f5f9'] },
-        [BLOCK.EGG_FISH]:    { name: 'Telur Ikan',    solid: false, transparent: true, hardness: 0.1, tool: null, colors: ['#7dd3fc','#0ea5e9','#e0f2fe'], pattern: 'flower' },
-        [BLOCK.EGG_PIG]:     { name: 'Telur Babi',    solid: false, transparent: true, hardness: 0.1, tool: null, colors: ['#f9a8d4','#db2777','#fce7f3'], pattern: 'flower' },
-        [BLOCK.EGG_COW]:     { name: 'Telur Sapi',    solid: false, transparent: true, hardness: 0.1, tool: null, colors: ['#e5e7eb','#374151','#f9fafb'], pattern: 'flower' },
+        [BLOCK.EGG_FISH]:    { name: 'Telur Ikan',    solid: false, transparent: true, hardness: 0.1, tool: null, colors: ['#7dd3fc','#0ea5e9','#e0f2fe'], pattern: 'egg' },
+        [BLOCK.EGG_PIG]:     { name: 'Telur Babi',    solid: false, transparent: true, hardness: 0.1, tool: null, colors: ['#f9a8d4','#db2777','#fce7f3'], pattern: 'egg' },
+        [BLOCK.EGG_COW]:     { name: 'Telur Sapi',    solid: false, transparent: true, hardness: 0.1, tool: null, colors: ['#e5e7eb','#374151','#f9fafb'], pattern: 'egg' },
+        [BLOCK.EGG_CAT]:     { name: 'Telur Kucing',  solid: false, transparent: true, hardness: 0.1, tool: null, colors: ['#fdba74','#ea580c','#fff7ed'], pattern: 'egg' },
         [BLOCK.LANTERN]:     { name: 'Lentera',       solid: false, transparent: true, hardness: 0.3, tool: null, colors: ['#fde68a','#b45309','#78350f'], pattern: 'torch' },
         [BLOCK.HANGING_LAMP]:{ name: 'Lampu Gantung', solid: false, transparent: true, hardness: 0.3, tool: null, colors: ['#fef08a','#a16207','#422006'], pattern: 'torch' },
         [BLOCK.STAIR]:       { name: 'Tangga Kayu',   solid: false, transparent: true, hardness: 2.0, tool: 'axe', colors: ['#b45309','#78350f','#d6a46b'], pattern: 'planks' },
@@ -1605,7 +1615,7 @@
     BLOCK_DATA[BLOCK.OBSIDIAN] = { name: 'Obsidian', solid: true, transparent: false, hardness: 50, tool: 'pickaxe', colors: ['#1e1b2e','#0f0a1f','#2e1065'] };
     BLOCK_DATA[BLOCK.POTION_PURPLE] = { name: 'Ramuan Neraka', solid: false, transparent: true, hardness: 0.1, tool: null, colors: ['#a855f7','#7e22ce','#e9d5ff'] };
     ITEM_ONLY_BLOCKS.add(BLOCK.POTION_PURPLE);
-    const EGG_KIND = { [BLOCK.EGG_FISH]: 'fish', [BLOCK.EGG_PIG]: 'pig', [BLOCK.EGG_COW]: 'cow' };
+    const EGG_KIND = { [BLOCK.EGG_FISH]: 'fish', [BLOCK.EGG_PIG]: 'pig', [BLOCK.EGG_COW]: 'cow', [BLOCK.EGG_CAT]: 'cat' };
 
     const PAINT_PALETTE = [
         ['Merah Bata','#9b2c2c'],['Merah Tua','#7f1d1d'],['Oranye','#ea580c'],['Oranye Terakota','#c2410c'],
@@ -1710,7 +1720,7 @@
             [BLOCK.CORAL]: 8,
             [BLOCK.THIN_WHITE]: 32, [BLOCK.THIN_BLUE]: 16, [BLOCK.THIN_GREEN]: 16, [BLOCK.THIN_BLACK]: 16,
             [BLOCK.MIRROR]: 12,
-            [BLOCK.EGG_FISH]: 4, [BLOCK.EGG_PIG]: 2, [BLOCK.EGG_COW]: 2,
+            [BLOCK.EGG_FISH]: 4, [BLOCK.EGG_PIG]: 2, [BLOCK.EGG_COW]: 2, [BLOCK.EGG_CAT]: 2,
             [BLOCK.LANTERN]: 16, [BLOCK.HANGING_LAMP]: 12,
             [BLOCK.STAIR]: 32, [BLOCK.CABINET]: 8,
             [BLOCK.POLE_RED]: 16, [BLOCK.POLE_BLUE]: 16, [BLOCK.POLE_WHITE]: 16, [BLOCK.POLE_BLACK]: 16
@@ -2224,7 +2234,7 @@
         out() {
             if (!this.master) {
                 this.master = this.ctx.createGain();
-                this.master.gain.value = 1.8;
+                this.master.gain.value = 1.8 * (window.__sfxVol ?? 1);
                 const comp = this.ctx.createDynamicsCompressor();
                 this.master.connect(comp);
                 comp.connect(this.ctx.destination);
@@ -2426,6 +2436,11 @@
         } else if (pattern === 'post') {
             ctx.fillStyle = dark; ctx.fillRect(5, 0, 6, 16);
             ctx.fillStyle = base; ctx.fillRect(6, 1, 4, 14);
+        } else if (pattern === 'egg') {
+            ctx.fillStyle = dark; ctx.beginPath(); ctx.ellipse(8, 9, 5.5, 6, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = base; ctx.beginPath(); ctx.ellipse(7.5, 8, 5, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = dark; ctx.fillRect(5, 10, 2, 2); ctx.fillRect(10, 6, 2, 2);
+            ctx.fillStyle = light; ctx.fillRect(5, 5, 2, 2); ctx.fillRect(6, 4, 1, 1);
         } else if (pattern === 'flower') {
             ctx.fillStyle = '#22c55e'; ctx.fillRect(7, 7, 2, 8);
             ctx.fillStyle = base; ctx.fillRect(4, 3, 8, 5);
@@ -2978,7 +2993,7 @@
         currentPixelRatio = Math.min(window.devicePixelRatio || 1, 1.0);
         renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'low-power' });
         renderer.setPixelRatio(currentPixelRatio);
-        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setSize(window.innerWidth, window.innerHeight, false);
 
         scene = new THREE.Scene();
         scene.background = new THREE.Color(0x7dd3fc);
@@ -5084,7 +5099,50 @@ root.userData = { armL, armR, legL, legR, skinMat, head, torso, hair, neckPivot 
         });
     }
 
+    // Kucing oranye: badan, kepala dengan telinga, ekor, empat kaki, garis belang, mata dan hidung
+    function buildCatMesh() {
+        const group = new THREE.Group();
+        const fur = new THREE.MeshLambertMaterial({ color: 0xf97316 });
+        const furDark = new THREE.MeshLambertMaterial({ color: 0xc2410c });
+        const eye = new THREE.MeshBasicMaterial({ color: 0x111111 });
+        const nose = new THREE.MeshBasicMaterial({ color: 0xfb7185 });
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.3, 0.26), fur);
+        body.position.y = 0.36;
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.24, 0.24), fur);
+        head.position.set(0.34, 0.5, 0);
+        const earL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.1, 0.06), furDark);
+        earL.position.set(0.33, 0.67, -0.07);
+        const earR = earL.clone();
+        earR.position.z = 0.07;
+        const tail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.36), fur);
+        tail.position.set(-0.32, 0.55, 0);
+        const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.04, 0.28), furDark);
+        stripe.position.set(-0.05, 0.53, 0);
+        group.add(body, head, earL, earR, tail, stripe);
+        // Kaki dibuat dengan pivot di pinggul, sama seperti hewan lain, supaya bisa dianimasikan saat berjalan
+        const legs = [];
+        [[0.18, 0.1], [0.18, -0.1], [-0.18, 0.1], [-0.18, -0.1]].forEach(([lx, lz]) => {
+            const hip = new THREE.Group();
+            hip.position.set(lx, 0.2, lz);
+            const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.2, 0.08), furDark);
+            leg.position.y = -0.1;
+            hip.add(leg);
+            group.add(hip);
+            legs.push(hip);
+        });
+        group.userData = { legs };
+        [-0.05, 0.05].forEach((ez) => {
+            const e = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 0.04), eye);
+            e.position.set(0.47, 0.53, ez);
+            group.add(e);
+        });
+        const n = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 0.03), nose);
+        n.position.set(0.48, 0.48, 0);
+        group.add(n);
+        return group;
+    }
     function createCreatureMesh(kind) {
+        if (kind === 'cat') return buildCatMesh();
         const group = new THREE.Group();
         const bodyMat = new THREE.MeshLambertMaterial({ color: kind === 'pig' ? 0xf472b6 : kind === 'sheep' ? 0xf8fafc : kind === 'cow' ? 0x78350f : 0x38bdf8 });
         const headMat = new THREE.MeshLambertMaterial({ color: kind === 'pig' ? 0xf9a8d4 : kind === 'sheep' ? 0xe2e8f0 : kind === 'cow' ? 0x451a03 : 0xfbbf24 });
@@ -7501,26 +7559,29 @@ root.userData = { armL, armR, legL, legR, skinMat, head, torso, hair, neckPivot 
     let mouseDownTime = 0, mouseMoved = false;
     canvas.addEventListener('mousedown', e => {
         if (!state.isPlaying) return;
-        if (e.button === 2) { placeTargetedBlock(); return; }
+        // klik kiri = pasang (saat dilepas), klik kanan = hancurkan (saat ditekan dan ditahan)
         if (e.button === 0) {
             mouseDownTime = performance.now();
             mouseMoved = false;
+        }
+        if (e.button === 2) {
             state.isBreaking = true;
-            state.breakHoldTimer = 0;
+            state.breakHoldTimer = HOLD_BREAK_DELAY;
             state.breakProgress = 0;
+            state.breakTargetKey = null;
         }
         if (!pointerLocked && canvas.requestPointerLock) {
             try { canvas.requestPointerLock(); } catch (err) {}
         }
     });
     window.addEventListener('mouseup', e => {
-        if (e.button === 0 && state.isPlaying) {
-            const elapsed = (performance.now() - mouseDownTime) / 1000;
-            if (!mouseMoved && state.breakProgress < 0.99 && elapsed <= TAP_MAX_DURATION) {
-                placeTargetedBlock();
-            }
-            cancelBreakingState();
+        if (!state.isPlaying) return;
+        if (e.button === 0) {
+            // pasang blok saat klik kiri dilepas (kalau kamera tidak digeser)
+            const heldMs = performance.now() - mouseDownTime;
+            if (!mouseMoved && heldMs < 1500) placeTargetedBlock();
         }
+        if (e.button === 2) cancelBreakingState();
     });
     document.addEventListener('pointerlockchange', () => {
         pointerLocked = document.pointerLockElement === canvas;
@@ -7652,11 +7713,11 @@ root.userData = { armL, armR, legL, legR, skinMat, head, torso, hair, neckPivot 
         if (measuredFps < 22 && currentPixelRatio > 0.9) {
             currentPixelRatio = 0.9;
             renderer.setPixelRatio(currentPixelRatio);
-            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setSize(window.innerWidth, window.innerHeight, false);
         } else if (measuredFps >= 40 && currentPixelRatio < 1.0) {
             currentPixelRatio = 1.0;
             renderer.setPixelRatio(currentPixelRatio);
-            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setSize(window.innerWidth, window.innerHeight, false);
         }
     }
 
@@ -8315,7 +8376,7 @@ root.userData = { armL, armR, legL, legR, skinMat, head, torso, hair, neckPivot 
         if (!camera || !renderer) return;
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
-        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setSize(window.innerWidth, window.innerHeight, false);
     });
 
     initTouchControls();
@@ -10164,15 +10225,336 @@ varying vec3 vWNorm;
 })();
 
 // ===================== TOMBOL ATAS RINGKAS (IKON) + SHADER DALAM SATU TOMBOL =====================
+(function patchHeldLight() {
+    // Cahaya tangan: obor, lentera, dan lampu gantung yang dipegang menerangi sekitar pemain.
+    // Satu lampu tetap di scene (intensitas diubah saja), jadi shader tidak perlu dikompilasi ulang.
+    const GLOW = new Set([BLOCK.TORCH, BLOCK.LANTERN, BLOCK.HANGING_LAMP]);
+    let light = null;
+    const tick = () => {
+        requestAnimationFrame(tick);
+        if (typeof scene === 'undefined' || !scene || typeof player === 'undefined' || !player || typeof state === 'undefined') return;
+        if (!light) {
+            light = new THREE.PointLight(0xffc27a, 0, 10, 1.4);
+            scene.add(light);
+        }
+        const hid = state.hotbar ? state.hotbar[state.selectedSlot] : BLOCK.AIR;
+        const on = GLOW.has(hid);
+        light.intensity = on ? 1.1 : 0;
+        if (on) light.position.set(player.pos.x, player.pos.y + 1.4, player.pos.z);
+    };
+    requestAnimationFrame(tick);
+})();
+
+(function patchViewportFit() {
+    // Layar penuh: viewport-fit=cover (game sampai area kamera).
+    // Layar biasa: tanpa cover (browser mengatur area kamera seperti biasa).
+    const meta = document.querySelector('meta[name="viewport"]');
+    if (!meta) return;
+    const BASE = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no';
+    const apply = () => {
+        const fs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+        meta.setAttribute('content', fs ? BASE + ', viewport-fit=cover' : BASE);
+    };
+    const onChange = () => {
+        apply();
+        setTimeout(() => window.dispatchEvent(new Event('resize')), 80);
+    };
+    document.addEventListener('fullscreenchange', onChange);
+    document.addEventListener('webkitfullscreenchange', onChange);
+    apply();
+})();
+
+(function patchMusicButton() {
+    // Musik: satu lagu (Thought). Tombol musik membuka panel modern dengan tombol Jeda dan Lanjut.
+    // Elemen <audio> di halaman; src diset dan diputar langsung dari klik (seperti aplikasi musik lama).
+    const SONGS = [
+        { title: 'Thought', artist: 'REZZ Craft', url: 'https://ecaindot-bit.github.io/Rezz-craft/Thought.mp3' },
+        { title: 'Denok DJ Remix', artist: 'rahasia', url: 'https://ecaindot-bit.github.io/REZZ-MUSIC/denok.djremix.mp3' }
+    ];
+    let current = 0;
+    const row = document.getElementById('hud-top-right');
+    const hide = document.getElementById('btn-hud-hide');
+    if (!row || !hide) return;
+
+    const readVol = (key, def) => {
+        try {
+            const v = parseFloat(localStorage.getItem(key));
+            return isFinite(v) ? Math.min(1, Math.max(0, v)) : def;
+        } catch (e) { return def; }
+    };
+
+    const sv = (inner) => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
+    const ICON_NOTE = sv('<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>');
+    const ICON_PAUSE = sv('<rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/>');
+    const ICON_PLAY = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+    const ICON_PAUSE_SM = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>';
+
+    const btn = document.createElement('button');
+    btn.id = 'btn-hud-music';
+    btn.className = 'hud-icon-btn';
+    row.insertBefore(btn, hide);
+
+    const audio = document.createElement('audio');
+    audio.id = 'rezzCraftMusicPlayer';
+    audio.preload = 'metadata';
+    audio.loop = true;
+    audio.volume = readVol('rezz_vol_music', 0.5);
+    document.body.appendChild(audio);
+    window.__rezzMusicAudio = audio;
+
+    const style = document.createElement('style');
+    style.textContent = `
+        #music-panel { position:fixed; display:none; z-index:70; width:min(268px,86vw); padding:14px; border-radius:16px;
+            background:linear-gradient(160deg, rgba(10,26,38,0.94), rgba(5,12,18,0.95));
+            border:1px solid rgba(0,240,255,0.35);
+            box-shadow:0 10px 30px rgba(0,0,0,0.55), 0 0 18px rgba(0,240,255,0.12);
+            backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+            color:#e9fdff; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+        #music-panel .mp-head { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+        #music-panel .mp-tag { font-size:10px; letter-spacing:1.6px; color:#22d3ee; font-weight:800; }
+        #music-panel .mp-title { font-size:16px; font-weight:800; margin-top:4px; }
+        #music-panel .mp-artist { font-size:12px; color:#8eb2bf; margin-top:2px; }
+        #music-panel .mp-close { background:none; border:none; color:#8eb2bf; font-size:16px; cursor:pointer; padding:0 2px; }
+        #music-panel .mp-bar { height:5px; border-radius:99px; background:rgba(255,255,255,0.12); margin-top:12px; overflow:hidden; }
+        #music-panel .mp-fill { height:100%; width:0%; border-radius:99px; background:linear-gradient(90deg,#22d3ee,#a78bfa); transition:width .25s linear; }
+        #music-panel .mp-time { display:flex; justify-content:space-between; font-size:11px; color:#8eb2bf; margin-top:6px; }
+        #music-panel .mp-controls { display:flex; gap:8px; margin-top:12px; }
+        #music-panel .mp-btn { flex:1; display:flex; align-items:center; justify-content:center; gap:6px; padding:10px 0;
+            border-radius:12px; border:1px solid rgba(34,211,238,0.4); background:rgba(34,211,238,0.08);
+            color:#e9fdff; font-weight:700; font-size:13px; cursor:pointer; }
+        #music-panel .mp-btn.primary { background:linear-gradient(135deg,#22d3ee,#0ea5e9); color:#04121a; border:none; box-shadow:0 0 14px rgba(0,240,255,0.25); }
+        #music-panel .mp-btn:disabled { opacity:0.35; cursor:default; box-shadow:none; }
+        #music-panel .mp-list { display:flex; flex-direction:column; gap:6px; margin-top:8px; }
+        #music-panel .mp-song { display:block; width:100%; padding:9px 10px; text-align:left; border-radius:10px;
+            border:1px solid rgba(34,211,238,0.25); background:rgba(255,255,255,0.03); color:#e9fdff;
+            font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; }
+        #music-panel .mp-song.active { border-color:#22d3ee; background:rgba(34,211,238,0.14); }
+    `;
+    document.head.appendChild(style);
+
+    const panel = document.createElement('div');
+    panel.id = 'music-panel';
+    panel.innerHTML = `
+        <div class="mp-head">
+            <div>
+                <div class="mp-tag">SEKARANG DIPUTAR</div>
+                <div class="mp-title"></div>
+                <div class="mp-artist"></div>
+            </div>
+            <button class="mp-close" type="button" aria-label="Tutup">✕</button>
+        </div>
+        <div class="mp-bar"><div class="mp-fill"></div></div>
+        <div class="mp-time"><span class="mp-now">0:00</span><span class="mp-total">--:--</span></div>
+        <div class="mp-controls">
+            <button class="mp-btn mp-pause" type="button">${ICON_PAUSE_SM}<span>Jeda</span></button>
+            <button class="mp-btn primary mp-resume" type="button">${ICON_PLAY}<span>Lanjut</span></button>
+        </div>
+        <div class="mp-tag" style="margin-top:12px">DAFTAR LAGU</div>
+        <div class="mp-list"></div>
+    `;
+    document.body.appendChild(panel);
+    const titleEl = panel.querySelector('.mp-title');
+    const artistEl = panel.querySelector('.mp-artist');
+    const listEl = panel.querySelector('.mp-list');
+    const fill = panel.querySelector('.mp-fill');
+    const nowEl = panel.querySelector('.mp-now');
+    const totalEl = panel.querySelector('.mp-total');
+    const pauseBtn = panel.querySelector('.mp-pause');
+    const resumeBtn = panel.querySelector('.mp-resume');
+    const closeBtn = panel.querySelector('.mp-close');
+
+    const fmt = (sec) => {
+        if (!isFinite(sec) || sec < 0) return '--:--';
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return m + ':' + (s < 10 ? '0' : '') + s;
+    };
+
+    const setIcon = () => {
+        const playing = !audio.paused;
+        btn.innerHTML = playing ? ICON_PAUSE : ICON_NOTE;
+        const t = playing ? 'Jeda musik' : 'Musik';
+        btn.title = t;
+        btn.setAttribute('aria-label', t);
+    };
+
+    const updateUi = () => {
+        const playing = !audio.paused;
+        pauseBtn.disabled = !playing;
+        resumeBtn.disabled = playing;
+        const d = audio.duration;
+        const pct = (isFinite(d) && d > 0) ? (audio.currentTime / d) * 100 : 0;
+        fill.style.width = Math.min(100, pct) + '%';
+        nowEl.textContent = fmt(audio.currentTime);
+        totalEl.textContent = fmt(d);
+        setIcon();
+    };
+
+    ['play', 'pause', 'ended', 'timeupdate', 'loadedmetadata', 'durationchange'].forEach((ev) => audio.addEventListener(ev, updateUi));
+    audio.addEventListener('error', () => {
+        console.warn('Link audio tidak dapat diputar:', audio.src);
+        updateUi();
+    });
+
+    const refreshInfo = () => {
+        titleEl.textContent = SONGS[current].title;
+        artistEl.textContent = SONGS[current].artist;
+    };
+    const renderList = () => {
+        listEl.innerHTML = '';
+        SONGS.forEach((s, i) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'mp-song' + (i === current ? ' active' : '');
+            b.textContent = (i === current && !audio.paused ? '⏸ ' : '▶ ') + s.title;
+            b.addEventListener('click', (e) => {
+                e.stopPropagation();
+                playSong(i);
+            });
+            listEl.appendChild(b);
+        });
+    };
+    const loadSong = (idx) => {
+        current = idx;
+        audio.pause();
+        audio.src = SONGS[idx].url;
+        audio.load();
+        refreshInfo();
+        renderList();
+    };
+    const playSong = (idx) => {
+        if (idx !== undefined && idx !== current) loadSong(idx);
+        else if (!audio.src || audio.src !== SONGS[current].url) loadSong(current);
+        const p = audio.play();
+        if (p && p.catch) p.catch((err) => console.warn('Musik gagal diputar:', err && err.message));
+    };
+    ['play', 'pause', 'ended'].forEach((ev) => audio.addEventListener(ev, renderList));
+
+    resumeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        playSong();
+    });
+    pauseBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        audio.pause();
+    });
+    closeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closePanel();
+    });
+
+    const isOpen = () => panel.style.display !== 'none';
+    const openPanel = () => {
+        const r = row.getBoundingClientRect();
+        panel.style.top = (r.bottom + 6) + 'px';
+        panel.style.right = Math.max(6, window.innerWidth - r.right) + 'px';
+        panel.style.display = 'block';
+        updateUi();
+    };
+    const closePanel = () => { panel.style.display = 'none'; };
+
+    btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (isOpen()) closePanel();
+        else openPanel();
+    });
+    document.addEventListener('click', (e) => {
+        if (!isOpen()) return;
+        if (panel.contains(e.target) || btn.contains(e.target)) return;
+        closePanel();
+    });
+
+    refreshInfo();
+    renderList();
+    updateUi();
+})();
+
+(function patchVolumes() {
+    // Volume musik dan volume efek suara, disimpan di perangkat dan diatur dari menu PENGATURAN.
+    const readVol = (key, def) => {
+        try {
+            const v = parseFloat(localStorage.getItem(key));
+            return isFinite(v) ? Math.min(1, Math.max(0, v)) : def;
+        } catch (e) { return def; }
+    };
+    const saveVol = (key, v) => { try { localStorage.setItem(key, String(v)); } catch (e) {} };
+
+    const setMusic = (v) => {
+        window.__musicVol = v;
+        if (window.__rezzMusicAudio) window.__rezzMusicAudio.volume = v;
+        saveVol('rezz_vol_music', v);
+    };
+    const setSfx = (v) => {
+        window.__sfxVol = v;
+        if (SoundFX.master) SoundFX.master.gain.value = 1.8 * v;
+        saveVol('rezz_vol_sfx', v);
+    };
+    window.__setSfxVol = setSfx;
+
+    const musicIn = document.getElementById('set-vol-music');
+    const sfxIn = document.getElementById('set-vol-sfx');
+    const m0 = readVol('rezz_vol_music', 0.5);
+    const s0 = readVol('rezz_vol_sfx', 1);
+    setMusic(m0);
+    setSfx(s0);
+    if (musicIn) {
+        musicIn.value = Math.round(m0 * 100);
+        musicIn.addEventListener('input', () => setMusic(musicIn.value / 100));
+    }
+    if (sfxIn) {
+        sfxIn.value = Math.round(s0 * 100);
+        sfxIn.addEventListener('input', () => setSfx(sfxIn.value / 100));
+    }
+})();
+
+(function patchVolumes() {
+    // Volume musik dan volume efek suara, disimpan di perangkat dan diatur dari menu PENGATURAN.
+    const readVol = (key, def) => {
+        try {
+            const v = parseFloat(localStorage.getItem(key));
+            return isFinite(v) ? Math.min(1, Math.max(0, v)) : def;
+        } catch (e) { return def; }
+    };
+    const saveVol = (key, v) => { try { localStorage.setItem(key, String(v)); } catch (e) {} };
+
+    const setMusic = (v) => {
+        window.__musicVol = v;
+        if (window.__rezzMusicAudio) window.__rezzMusicAudio.volume = v;
+        saveVol('rezz_vol_music', v);
+    };
+    const setSfx = (v) => {
+        window.__sfxVol = v;
+        if (SoundFX.master) SoundFX.master.gain.value = 1.8 * v;
+        saveVol('rezz_vol_sfx', v);
+    };
+    window.__setSfxVol = setSfx;
+
+    const musicIn = document.getElementById('set-vol-music');
+    const sfxIn = document.getElementById('set-vol-sfx');
+    const m0 = readVol('rezz_vol_music', 0.5);
+    const s0 = readVol('rezz_vol_sfx', 1);
+    setMusic(m0);
+    setSfx(s0);
+    if (musicIn) {
+        musicIn.value = Math.round(m0 * 100);
+        musicIn.addEventListener('input', () => setMusic(musicIn.value / 100));
+    }
+    if (sfxIn) {
+        sfxIn.value = Math.round(s0 * 100);
+        sfxIn.addEventListener('input', () => setSfx(sfxIn.value / 100));
+    }
+})();
+
 (function patchIconBar() {
     const sv = (inner) => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
     const ICON = {
         cam: sv('<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>'),
         save: sv('<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3"/><rect x="8" y="13" width="8" height="8"/>'),
         bag: sv('<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'),
-        menu: sv('<path d="M4 6h16M4 12h16M4 18h16"/>'),
+        menu: sv('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'),
         eye: sv('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
         eyeOff: sv('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/>'),
+        fs: sv('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
         shader: sv('<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>')
     };
     const setBtn = (id, html, title) => {
@@ -10186,6 +10568,7 @@ varying vec3 vWNorm;
     setBtn('btn-hud-cam', ICON.cam, 'Kamera');
     setBtn('btn-hud-save', ICON.save, 'Simpan');
     setBtn('btn-hud-inv', ICON.bag, 'Tas');
+    setBtn('btn-hud-fs', ICON.fs, 'Layar penuh');
     setBtn('btn-hud-pause', ICON.menu, 'Menu');
     window.__setHudEye = (hidden) => {
         // UI tampil -> mata tercoret (klik untuk sembunyikan); UI tersembunyi -> mata biasa (klik untuk tampilkan)
@@ -10229,6 +10612,68 @@ varying vec3 vWNorm;
     }
 })();
 
+
+// ===================== ZOOM DUA JARI SAAT UI DISEMBUNYIKAN (SINEMATIK) =====================
+(function patchPinchZoom() {
+    const BASE_FOV = 70, MIN_FOV = 25, MAX_FOV = 115;
+    let fov = BASE_FOV, startDist = 0, startFov = BASE_FOV, pinching = false;
+    const layer = () => document.getElementById('hud-layer');
+    const uiHidden = () => { const l = layer(); return !!(l && l.classList.contains('ui-hidden')); };
+    const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    function applyFov(v) {
+        fov = Math.max(MIN_FOV, Math.min(MAX_FOV, v));
+        window.__pinchFov = fov;
+    }
+    window.addEventListener('touchstart', (e) => {
+        if (!uiHidden() || e.touches.length < 2) return;
+        pinching = true;
+        startDist = dist(e.touches) || 1;
+        startFov = fov;
+        e.stopPropagation();
+    }, { passive: false, capture: true });
+    window.addEventListener('touchmove', (e) => {
+        if (!pinching || e.touches.length < 2) return;
+        const ratio = dist(e.touches) / startDist;
+        applyFov(startFov / ratio);
+        e.preventDefault();
+        e.stopPropagation();
+    }, { passive: false, capture: true });
+    const endPinch = (e) => {
+        if (e.touches && e.touches.length < 2) pinching = false;
+    };
+    window.addEventListener('touchend', endPinch, { capture: true });
+    window.addEventListener('touchcancel', endPinch, { capture: true });
+    // saat UI tampil lagi, kembalikan sudut pandang normal
+    setInterval(() => {
+        if (!uiHidden() && fov !== BASE_FOV) applyFov(BASE_FOV);
+    }, 200);
+})();
+
+// ===================== TOMBOL KAMERA: X = kamera menjauh (ultrawide), C = zoom, F11 = layar penuh =====================
+(function patchCameraKeys() {
+    // X = kamera ultrawide (tetap setelah dilepas), C = zoom (tetap setelah dilepas), Shift = kembali normal
+    let camMode = 'normal', curFov = 70;
+    window.addEventListener('keydown', (e) => {
+        if (e.code === 'KeyX' && !e.repeat) camMode = 'wide';
+        if (e.code === 'KeyC' && !e.repeat) camMode = 'zoom';
+        if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight') && !e.repeat) camMode = 'normal';
+        if (e.code === 'F11') { e.preventDefault(); if (typeof toggleFullScreen === 'function') toggleFullScreen(); }
+    });
+    window.addEventListener('keyup', () => {});
+    const loop = () => {
+        if (typeof camera !== 'undefined' && camera) {
+            const base = (typeof window.__pinchFov === 'number') ? window.__pinchFov : 70;
+            const target = camMode === 'wide' ? 110 : (camMode === 'zoom' ? 40 : base);
+            curFov += (target - curFov) * 0.18;
+            if (Math.abs(camera.fov - curFov) > 0.05) {
+                camera.fov = curFov;
+                camera.updateProjectionMatrix();
+            }
+        }
+        requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+})();
 
 // ===================== SIMPAN PENGATURAN SENSITIVITAS & RENDER (langsung, tanpa simpan proyek) =====================
 (function patchPersistSettings() {
