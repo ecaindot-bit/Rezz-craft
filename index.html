@@ -152,12 +152,12 @@
         }
 
         .loading-bar-container {
-            width: min(320px, 80vw);
-            height: 22px;
-            border: 3px solid #00f0ff;
+            width: min(620px, 92vw);
+            height: 8px;
+            border: 2px solid #00f0ff;
             background: #111827;
-            padding: 2px;
-            margin-bottom: 10px;
+            padding: 1px;
+            margin-bottom: 8px;
         }
 
         .loading-bar-fill {
@@ -808,7 +808,63 @@
             background: linear-gradient(135deg, #c4b5fd 0%, #8b5cf6 55%, #6d28d9 100%);
             box-shadow: inset 3px 3px 0 rgba(255,255,255,0.5), inset -3px -3px 0 rgba(0,0,0,0.35), 0 3px 0 #4c1d95, 0 6px 0 #1e1b4b;
         }
-        </style>
+        
+        /* ===== gaya kapsul oval (dynamic island) untuk semua tombol & panel HUD ===== */
+        .hud-icon-btn, .thumb-arrow-btn, .hud-glass {
+            backdrop-filter: blur(12px) saturate(160%);
+            -webkit-backdrop-filter: blur(12px) saturate(160%);
+            border: 1px solid rgba(255,255,255,.28) !important;
+            box-shadow: 0 8px 22px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.25);
+        }
+        .hud-icon-btn {
+            background: rgba(15,23,42,.42) !important;
+            border-radius: 999px !important;
+            padding: 8px 14px !important;
+            text-shadow: 0 1px 2px rgba(0,0,0,.45);
+        }
+        .hud-icon-btn:active { background: rgba(56,189,248,.45) !important; }
+        .thumb-arrow-btn {
+            background: rgba(15,23,42,.36) !important;
+            border-radius: 30px !important;
+        }
+        #hud-top-left {
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+            background: transparent !important;
+            border: none !important;
+            padding: 0 !important;
+            backdrop-filter: none;
+        }
+        #hud-top-left > * {
+            background: rgba(10,15,28,.42);
+            backdrop-filter: blur(12px) saturate(160%);
+            -webkit-backdrop-filter: blur(12px) saturate(160%);
+            border: 1px solid rgba(255,255,255,.22);
+            box-shadow: 0 8px 22px rgba(0,0,0,.30);
+        }
+        #hud-fps {
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 0.62rem;
+            white-space: nowrap;
+            color: #7dd3fc;
+        }
+        .rz-info {
+            border-radius: 22px;
+            padding: 6px 14px;
+            font-size: 0.66rem;
+            line-height: 1.3;
+        }
+        #rz-minimap {
+            width: 96px;
+            height: 96px;
+            border-radius: 48px;
+            display: block;
+            image-rendering: pixelated;
+        }
+</style>
+<style>#btn-hud-shader,#shader-panel,#shader-lock,#btn-hud-save{display:none!important}</style>
 </head>
 <body>
     <canvas id="game-canvas"></canvas>
@@ -820,12 +876,13 @@
         <button id="btn-wake-up" class="pixel-btn" style="width:auto;padding:10px 18px;font-size:0.9rem;">BANGUN SEKARANG</button>
     </div>
 
-    <div id="loading-screen" class="overlay-screen">
-        <div id="voxel-loading-title"></div>
+    <div id="loading-screen" class="overlay-screen" style="background:linear-gradient(180deg,#2563eb 0%,#1e3a8a 100%);">
+        <img id="loading-art" src="https://raw.githubusercontent.com/ecaindot-bit/Rezz-craft/23ed21a897ef2e9b0d3168b2a944d2a9e3bc3572/file_00000000c8d49211a8ca00609e84a7af.png" alt="" onerror="this.style.display='none'" style="width:min(70vw,260px);height:auto;display:block;margin:0 auto 14px;border-radius:18px;">
         <div class="game-subtitle">3D VOXEL SANDBOX • JAUH &amp; ADEM</div>
         <div class="loading-bar-container">
             <div id="loading-bar" class="loading-bar-fill"></div>
         </div>
+        <div id="loading-pct" style="display: none; font-size: 0.9rem; color: #e0f2fe; margin-bottom: 6px;">0%</div>
         <div id="loading-text" style="font-size: 0.85rem; color: #7dd3fc;">Menyiapkan dunia...</div>
     </div>
 
@@ -879,9 +936,13 @@
             <div class="setting-row">
                 <label>Jarak Pandang Render</label>
                 <select id="set-render-dist">
-                    <option value="2" selected>2 (Jauh &amp; Adem)</option>
-                    <option value="3">3 (Sangat Jauh)</option>
-                    <option value="4">4 (Ultra Jauh)</option>
+                    <option value="2" selected>2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                    <option value="7">7</option>
+                    <option value="8">8</option>
                 </select>
             </div>
             <div class="setting-row">
@@ -925,8 +986,7 @@
                     <option value="CERAH">Cerah</option>
                 </select>
             </div>
-            <button id="btn-save-world" class="pixel-btn primary" style="width:100%;margin-top:8px;font-size:0.9rem;">SIMPAN PROYEK</button>
-            <button id="btn-back-menu" class="pixel-btn" style="width:100%;margin-top:6px;font-size:0.9rem;">KEMBALI KE MENU</button>
+            <button id="btn-save-world" class="pixel-btn primary" style="width:100%;margin-top:8px;font-size:0.9rem;">PASANG SHADER</button>
         </div>
     </div>
 
@@ -966,15 +1026,19 @@
         </div>
 
         <div id="hud-top-left">
-            <div class="hud-brand">REZZ CRAFT</div>
-            <div id="hud-project">Proyek: Proyek Baru</div>
+            <div class="rz-info">
+                <div class="hud-brand">REZZ CRAFT</div>
+                <div id="hud-project">Proyek: Proyek Baru</div>
+                <div id="hud-coords">XYZ: 0 / 0 / 0</div>
+                <div id="hud-mode">Mode: SURVIVAL</div>
+                <div id="hud-tool">Item: Tangan</div>
+            </div>
+            <canvas id="rz-minimap" width="96" height="96"></canvas>
             <div id="hud-fps">FPS: 60</div>
-            <div id="hud-coords">XYZ: 0 / 0 / 0</div>
-            <div id="hud-mode">Mode: SURVIVAL</div>
-            <div id="hud-tool">Item: Tangan</div>
         </div>
 
         <div id="hud-top-right">
+            <button id="btn-hud-home" class="hud-icon-btn">MENU</button>
             <button id="btn-hud-cam" class="hud-icon-btn">KAMERA</button>
             <button id="btn-hud-save" class="hud-icon-btn">SIMPAN</button>
             <button id="btn-hud-inv" class="hud-icon-btn">TAS</button>
@@ -1534,6 +1598,9 @@
     CUSTOM_PROP_BLOCKS.add(BLOCK.WILD_CORNFLOWER);
     CUSTOM_PROP_BLOCKS.add(BLOCK.WILD_CHERRY);
     BLOCK.LOTUS = 340;
+    BLOCK.BAMBOO_SHOOT = 342;
+    BLOCK_DATA[BLOCK.BAMBOO_SHOOT] = { name: 'Bibit Bambu', solid: false, transparent: true, hardness: 0.1, tool: null, colors: ['#7fb24a','#4d7c0f','#65a30d'] };
+    CUSTOM_PROP_BLOCKS.add(BLOCK.BAMBOO_SHOOT);
     BLOCK_DATA[BLOCK.LOTUS] = { name: 'Teratai', solid: false, transparent: true, hardness: 0.1, tool: null, colors: ['#16a34a','#f9a8d4','#fde047'], pattern: 'flower' };
     CUSTOM_PROP_BLOCKS.add(BLOCK.LOTUS);
     BLOCK.FERN = 275;
@@ -1846,8 +1913,12 @@
         };
         // tangan kanan gemuk 3D (kamera pertama): lengan baju, kepalan tebal, ibu jari, dan jari-jari
         const skinD = 0xc98d55, sleeveD = 0x0369a1;
-        arm.add(box(1.05, 2.5, 1.05, 0x0284c7, 0, -1.3, 0));
-        arm.add(box(1.1, 0.3, 1.1, sleeveD, 0, -0.05, 0));
+        const fpSleeveA = box(1.05, 2.5, 1.05, 0x0284c7, 0, -1.3, 0);
+        const fpSleeveB = box(1.1, 0.3, 1.1, sleeveD, 0, -0.05, 0);
+        arm.add(fpSleeveA, fpSleeveB);
+        // lengan baju kamera pertama ikut warna jas/baju karakter yang sedang dipakai
+        window.__fpSleeves = [fpSleeveA.material, fpSleeveB.material];
+        if (window.__fpSleeveColor !== undefined) window.__fpSleeves.forEach((m) => m.color.set(window.__fpSleeveColor));
         arm.add(box(1.3, 1.16, 1.34, 0xe0ac69, 0, 0.14, 0.02));
         arm.add(box(0.34, 0.62, 0.36, skinD, -0.5, 0.22, 0.18));
         arm.add(box(0.36, 0.3, 0.4, 0xe0ac69, -0.2, 0.52, 0.5));
@@ -3020,8 +3091,24 @@
         cloudsGroup = new THREE.Group();
         birdsGroup = new THREE.Group();
         const cloudMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+
+        const cloudCluster = (geo, mat, seed) => {
+            const cl = new THREE.Group();
+            const n = 11;
+            for (let k = 0; k < n; k++) {
+                const m = new THREE.Mesh(geo, mat);
+                const ox = (k - (n - 1) / 2) * 2.1 + Math.sin(k * 1.7 + seed) * 1.4;
+                const oz = Math.cos(k * 1.9 + seed * 0.7) * 2.4;
+                const oy = Math.sin(k * 2.3 + seed) * 0.7 + (k % 3 === 0 ? 0.6 : 0);
+                const sc = 0.62 + 0.5 * Math.abs(Math.sin(k * 3.1 + seed));
+                m.position.set(ox, oy, oz);
+                m.scale.set(sc * (0.8 + 0.4 * Math.abs(Math.cos(k * 2.2))), sc, sc);
+                cl.add(m);
+            }
+            return cl;
+        };
         for (let i = 0; i < 6; i++) {
-            const c = new THREE.Mesh(new THREE.BoxGeometry(9, 1.2, 5), cloudMat);
+            const c = cloudCluster(new THREE.BoxGeometry(9, 1.2, 5), cloudMat, i * 1.3);
             c.position.set((i - 2.5) * 24, 78 + (i % 2) * 5, ((i * 23) % 80) - 40);
             cloudsGroup.add(c);
         }
@@ -3038,6 +3125,44 @@
             birdsGroup.add(bird);
         }
         skyPropsGroup.add(cloudsGroup, birdsGroup);
+
+        // awan oval: dibangun dari data di file shader (bagian "clouds"), bukan angka tetap
+        window.__buildOvalClouds = (cfg) => {
+            if (window.__stdClouds) {
+                skyPropsGroup.remove(window.__stdClouds);
+                window.__stdClouds.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+                window.__stdClouds = null;
+            }
+            if (!cfg || cfg.type !== 'oval') return;
+            const w = cfg.width || 9, hh = cfg.height || 4;
+            const r = Math.min(cfg.radius || 2, w / 2, hh / 2);
+            const sh = new THREE.Shape();
+            sh.moveTo(-w / 2 + r, -hh / 2);
+            sh.lineTo(w / 2 - r, -hh / 2);
+            sh.quadraticCurveTo(w / 2, -hh / 2, w / 2, -hh / 2 + r);
+            sh.lineTo(w / 2, hh / 2 - r);
+            sh.quadraticCurveTo(w / 2, hh / 2, w / 2 - r, hh / 2);
+            sh.lineTo(-w / 2 + r, hh / 2);
+            sh.quadraticCurveTo(-w / 2, hh / 2, -w / 2, hh / 2 - r);
+            sh.lineTo(-w / 2, -hh / 2 + r);
+            sh.quadraticCurveTo(-w / 2, -hh / 2, -w / 2 + r, -hh / 2);
+            const geo = new THREE.ExtrudeGeometry(sh, { depth: cfg.depth || 0.4, bevelEnabled: true, bevelThickness: cfg.bevel || 0.5, bevelSize: cfg.bevelSize || 0.6, bevelSegments: 4, curveSegments: 6 });
+            geo.center();
+            geo.rotateX(Math.PI / 2);
+            const op = cfg.opacity !== undefined ? cfg.opacity : 1;
+            const mat = new THREE.MeshLambertMaterial({ color: cfg.color !== undefined ? cfg.color : 0xffffff, transparent: op < 1, opacity: op });
+            const g = new THREE.Group();
+            const count = cfg.count || 6;
+            const cy = cfg.cloudY !== undefined ? cfg.cloudY : 78;
+            for (let i = 0; i < count; i++) {
+                const cl = cloudCluster(geo, mat, i * 1.3);
+                cl.position.set((i - (count - 1) / 2) * 24, cy + (i % 2) * 5, ((i * 23) % 80) - 40);
+                g.add(cl);
+            }
+            skyPropsGroup.add(g);
+            window.__stdClouds = g;
+            g.visible = true;
+        };
         scene.add(skyPropsGroup);
 
         playerModelGroup = buildHumanoidCharacterMesh(0xf3c69f, 0x0284c7, 0x1e3a8a);
@@ -3294,6 +3419,8 @@
         box(0.05, 0.02, 0.03, lens, 0, 0.03, 0.255, ud.neckPivot);
         // jas hitam + kerah tinggi + kancing emas + bros
         if (ud.torso) ud.torso.material = black;
+        window.__fpSleeveColor = black.color.getHex();
+        if (window.__fpSleeves) window.__fpSleeves.forEach((m) => m.color.copy(black.color));
         box(0.22, 0.12, 0.2, black, 0, 1.27, 0, root);
         for (let i = 0; i < 5; i++) box(0.05, 0.05, 0.02, gold, 0, 0.2 - i * 0.12, 0.135, ud.torso);
         box(0.1, 0.1, 0.03, gold, 0.12, 0.2, 0.14, ud.torso);
@@ -3367,13 +3494,13 @@
 
         const armL = new THREE.Group();
         armL.position.set(-0.34, 1.22, 0);
-        const armLMesh = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.62, 0.2), skinMat);
+        const armLMesh = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.62, 0.2), shirtMat);
         armLMesh.position.y = -0.28;
         armL.add(armLMesh);
 
         const armR = new THREE.Group();
         armR.position.set(0.34, 1.22, 0);
-        const armRMesh = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.62, 0.2), skinMat);
+        const armRMesh = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.62, 0.2), shirtMat);
         armRMesh.position.y = -0.28;
         armR.add(armRMesh);
 
@@ -3554,6 +3681,7 @@ root.userData = { armL, armR, legL, legR, skinMat, head, torso, hair, neckPivot 
     }
 
     function setBlockWorld(wx, wy, wz, type) {
+        if (window.__mpOut && !window.__mpApplying) window.__mpOut(wx, wy, wz, type);
         if (wy < 0 || wy >= CHUNK_HEIGHT) return false;
         const cx = Math.floor(wx / CHUNK_SIZE);
         const cz = Math.floor(wz / CHUNK_SIZE);
@@ -3900,7 +4028,12 @@ root.userData = { armL, armR, legL, legR, skinMat, head, torso, hair, neckPivot 
                 if (bio !== 'desert' && height > WATER_LEVEL + 1) {
                     const py = height + 1;
                     if (py < CHUNK_HEIGHT && data[lx + lz*CHUNK_SIZE + height*CHUNK_SIZE*CHUNK_SIZE] === BLOCK.GRASS && data[lx + lz*CHUNK_SIZE + py*CHUNK_SIZE*CHUNK_SIZE] === BLOCK.AIR) {
-                        const pid = WorldGen.plantFor(bio, wx, wz);
+                        let pid = WorldGen.plantFor(bio, wx, wz);
+                        // bambu hanya tumbuh di tepi air (sungai/danau), bukan di hutan biasa
+                        const shoreBand = height >= WATER_LEVEL + 1 && height <= WATER_LEVEL + 3;
+                        const nearWaterCol = shoreBand && [[1,0],[-1,0],[0,1],[0,-1]].some(([ox,oz]) => WorldGen.getHeight(wx + ox, wz + oz) <= WATER_LEVEL);
+                        if (nearWaterCol && WorldGen.hash(wx * 3.1 + 17, wz * 8.3 - 5) < 0.3) pid = BLOCK.BAMBOO_SHOOT;
+                        else if (pid === BLOCK.BAMBOO_SHOOT) pid = 0;
                         if (pid) data[lx + lz*CHUNK_SIZE + py*CHUNK_SIZE*CHUNK_SIZE] = pid;
                     }
                 }
@@ -4117,7 +4250,7 @@ root.userData = { armL, armR, legL, legR, skinMat, head, torso, hair, neckPivot 
             group.position.set(wx + 0.5, wy, wz + 0.5);
             return group;
         }
-        if (block >= 300 && block <= 314) {
+        if ((block >= 300 && block <= 314) || block === BLOCK.BAMBOO_SHOOT) {
             const PC2 = window.__razzPlant || (window.__razzPlant = { mats: {}, geo: {} });
             const mk = (hex, basic) => {
                 const key = (basic ? 'B' : 'L') + hex;
@@ -4147,7 +4280,22 @@ root.userData = { armL, armR, legL, legR, skinMat, head, torso, hair, neckPivot 
                 group.add(m);
             };
             const rnd = k => WorldGen.hash(wx * 1.9 + k, wz * 2.3 - k);
-            if (block === BLOCK.HANGING_ROOTS) {
+            if (block === BLOCK.BAMBOO_SHOOT) {
+                for (let s2 = 0; s2 < 2; s2++) {
+                    const H = 3 + Math.floor(rnd(s2 * 7 + 1) * 3);
+                    const ox = (s2 === 0 ? -0.14 : 0.14) + (rnd(s2 + 3) - 0.5) * 0.08;
+                    const oz = (rnd(s2 + 9) - 0.5) * 0.2;
+                    put(cyl(0.045, 0.05, H), 0x7fb24a, ox, H / 2, oz);
+                    for (let k = 1; k < H; k++) {
+                        put(cyl(0.058, 0.058, 0.035), 0x4d7c0f, ox, k, oz);
+                        if (k >= 2) {
+                            const ang = rnd(k * 3 + s2) * 6.28;
+                            put(bl(0.4, 0.05, 0.14), 0x65a30d, ox, k + 0.02, oz, undefined, undefined, undefined, ang, 0.9, true);
+                        }
+                    }
+                    put(cyl(0.004, 0.045, 0.32), 0x65a30d, ox, H + 0.16, oz);
+                }
+            } else if (block === BLOCK.HANGING_ROOTS) {
                 for (let i = 0; i < 5; i++) { const a = i / 5 * 6.28; const len = 0.35 + rnd(i) * 0.4; put(cyl(0.02, 0.01, len), 0x7c5a3a, Math.cos(a) * 0.28, 0.98 - len / 2, Math.sin(a) * 0.28); }
             } else if (block === BLOCK.CAVE_VINES || block === BLOCK.GLOW_BERRY_VINES) {
                 const berry = block === BLOCK.GLOW_BERRY_VINES;
@@ -4179,7 +4327,7 @@ root.userData = { armL, armR, legL, legR, skinMat, head, torso, hair, neckPivot 
             } else if (block === BLOCK.GLOW_LICHEN) {
                 put(ball, 0x5eead4, 0, 0.99, 0, 0.45, 0.02, 0.4, undefined, undefined, true);
             } else if (block === BLOCK.MANGROVE_ROOTS) {
-                for (let i = 0; i < 4; i++) { const a = i / 4 * 6.28; put(cyl(0.025, 0.02, 0.4), 0x5b4636, Math.cos(a) * 0.12, 0.14, Math.sin(a) * 0.12, undefined, undefined, undefined, a, 0.5); }
+                for (let i = 0; i < 5; i++) { const a = i / 5 * 6.28; put(cyl(0.03, 0.02, 0.5), 0x5b4636, Math.cos(a) * 0.1, 0.2, Math.sin(a) * 0.1, undefined, undefined, undefined, a, 0.75, undefined, undefined, undefined, a, 0.5); }
             } else if (block === BLOCK.MANGROVE_SEEDLING) {
                 put(cyl(0.012, 0.015, 0.35), 0x6b4a2a, 0, 0.17, 0);
                 put(bl(0.16, 0.06, 0.03), 0x4d7c0f, 0.02, 0.3, 0, undefined, undefined, undefined, 0.5);
@@ -4201,7 +4349,17 @@ root.userData = { armL, armR, legL, legR, skinMat, head, torso, hair, neckPivot 
         }
         if (block === BLOCK.LOTUS || block === BLOCK.WILD_GRASS || block === BLOCK.WILD_CORNFLOWER || block === BLOCK.WILD_CHERRY || block === BLOCK.TALL_GRASS || block === BLOCK.FERN || block === BLOCK.SMALL_BUSH || block === BLOCK.DRY_GRASS || block === BLOCK.DAISY) {
             const PC = window.__razzPlant || (window.__razzPlant = { mats: {}, geo: {} });
-            const pm = hex => PC.mats[hex] || (PC.mats[hex] = new THREE.MeshLambertMaterial({ color: hex, side: THREE.DoubleSide }));
+            const pm = hex => PC.mats[hex] || (PC.mats[hex] = (() => {
+                const mt = new THREE.MeshLambertMaterial({ color: hex, side: THREE.DoubleSide });
+                mt.onBeforeCompile = (sh) => {
+                    sh.uniforms.uLeafTime = window.__leafTimeU;
+                    sh.uniforms.uLeafSway = window.__leafSwayU;
+                    sh.vertexShader = sh.vertexShader
+                        .replace('#include <common>', '#include <common>\nuniform float uLeafTime;\nuniform float uLeafSway;')
+                        .replace('#include <begin_vertex>', '#include <begin_vertex>\n{ float pw = smoothstep(0.05, 0.6, fract(position.y)); transformed.x += sin(position.x * 2.0 + position.z * 1.6 + uLeafTime * 2.0) * 0.05 * pw * uLeafSway; transformed.z += cos(position.z * 2.0 - uLeafTime * 1.7) * 0.035 * pw * uLeafSway; }');
+                };
+                return mt;
+            })());
             const blade = (h, w, lean) => {
                 const key = 'b' + h + '_' + w + '_' + lean;
                 if (!PC.geo[key]) {
@@ -4390,8 +4548,11 @@ root.userData = { armL, armR, legL, legR, skinMat, head, torso, hair, neckPivot 
     }
 
     // ===== 2. Material kartu daun MAX per jenis daun (Pinus, Sakura, Daun Umum) =====
+    window.__leafSwayU = window.__leafSwayU || { value: 0 };
+    window.__leafTimeU = window.__leafTimeU || { value: 0 };
     function getLeafCardMaterial(blockId, bData) {
         const key = `__razzLeafMat_${blockId || (bData && bData.name) || 'default'}`;
+        if (!window.__leafSwayU) window.__leafSwayU = { value: 0 };
         if (window[key]) return window[key];
 
         const nameStr = ((bData && bData.name) || '').toLowerCase();
@@ -4513,10 +4674,12 @@ root.userData = { armL, armR, legL, legR, skinMat, head, torso, hair, neckPivot 
         m.onBeforeCompile = (sh) => {
             if (typeof WU !== 'undefined') Object.assign(sh.uniforms, WU);
             sh.uniforms.uLeafTime = sh.uniforms.uTime || { value: 0 };
+            sh.uniforms.uLeafSway = window.__leafSwayU || { value: 0 };
             sh.uniforms.uLeafSun  = sh.uniforms.uSunDir || { value: new THREE.Vector3(0.5, 0.7, 0.3).normalize() };
 
             sh.vertexShader = [
                 'uniform float uLeafTime;',
+                'uniform float uLeafSway;',
                 'varying vec3 vLeafWPos;',
                 'varying vec2 vLeafUv;'
             ].join('\n') + '\n' + sh.vertexShader
@@ -4525,10 +4688,10 @@ root.userData = { armL, armR, legL, legR, skinMat, head, torso, hair, neckPivot 
                     'vLeafUv = uv;',
                     'vec4 lWp = modelMatrix * vec4(transformed, 1.0);',
                     'float swayMask = smoothstep(0.15, 1.0, uv.y);',
-                    'float windX = sin(lWp.x * 0.75 + lWp.z * 0.65 + uLeafTime * 1.7) * 0.020;',
-                    'float windZ = cos(lWp.y * 1.80 + lWp.x * 1.20 - uLeafTime * 2.2) * 0.013;',
-                    'transformed.x += windX * swayMask;',
-                    'transformed.z += windZ * swayMask;',
+                    'float windX = sin(lWp.x * 0.75 + lWp.z * 0.65 + uLeafTime * 1.7) * 0.035;',
+                    'float windZ = cos(lWp.y * 1.80 + lWp.x * 1.20 - uLeafTime * 2.2) * 0.022;',
+                    'transformed.x += windX * swayMask * uLeafSway;',
+                    'transformed.z += windZ * swayMask * uLeafSway;',
                     'lWp = modelMatrix * vec4(transformed, 1.0);',
                     'vLeafWPos = lWp.xyz;'
                 ].join('\n'));
@@ -4594,10 +4757,11 @@ root.userData = { armL, armR, legL, legR, skinMat, head, torso, hair, neckPivot 
                     const bData = BLOCK_DATA[block];
                     if (!bData) continue;
                     const isTrans = bData.transparent;
-                    if (bData.pattern === 'leaves' && !isTrans && window.__rezzMaxOn) {
+                    if (bData.pattern === 'leaves' && !isTrans && (window.__rezzMaxOn || window.__rezzUltraOn)) {
                         const hsh = WorldGen.hash(wx * 1.37 + y, wz * 2.91 - y);
                         const ncol = bData.colors.length;
-                        for (let q = 0; q < 4; q++) {
+                        const LEAF_CARDS = 4;
+                        for (let q = 0; q < LEAF_CARDS; q++) {
                             const ang = hsh * 6.283 + q * 0.7854 + (WorldGen.hash(wx + q * 5.3, wz - y * 1.9) - 0.5) * 0.25;
                             const jx = (WorldGen.hash(wx + q * 3.1, wz + y) - 0.5) * 0.36;
                             const jz = (WorldGen.hash(wz + q * 2.7, wx - y) - 0.5) * 0.36;
@@ -4650,7 +4814,7 @@ root.userData = { armL, armR, legL, legR, skinMat, head, torso, hair, neckPivot 
                         if (neighbor !== BLOCK.AIR && !CUSTOM_PROP_BLOCKS.has(neighbor)) {
                             const nData = BLOCK_DATA[neighbor];
                             // di mode MAX daun jadi kartu berlubang: sisi blok di baliknya tetap digambar agar tidak tembus ke langit
-                            const neighborIsMaxLeaf = !!(window.__rezzMaxOn && nData && nData.pattern === 'leaves');
+                            const neighborIsMaxLeaf = !!(nData && nData.pattern === 'leaves');
                             if (nData && !nData.transparent && !neighborIsMaxLeaf) continue;
                             if (isTrans && (neighbor === block || (GLASS_IDS.has(block) && GLASS_IDS.has(neighbor)))) continue;
                             if (block === BLOCK.WATER && neighbor === BLOCK.WATER) continue;
@@ -4775,87 +4939,232 @@ root.userData = { armL, armR, legL, legR, skinMat, head, torso, hair, neckPivot 
     let lastPlayerChunkX = null, lastPlayerChunkZ = null;
 
     // ===== LOD jauh: medan ringan (grid 4 blok) di luar jarak render, muncul sedikit demi sedikit =====
-    const FAR_RINGS_NORMAL = 5, FAR_RINGS_MAX = 9;
-    const farRings = () => (window.__rezzMaxOn ? FAR_RINGS_MAX : FAR_RINGS_NORMAL);
-    const farMeshes = new Map();
-    let farQueue = [];
-    let farLastPCX = null, farLastPCZ = null;
-    let farMat = null;
-    function buildFarChunk(cx, cz) {
-        if (!farMat) farMat = new THREE.MeshLambertMaterial({ vertexColors: true });
-        const pos = [], col = [], idx = [];
-        const wx0 = cx * CHUNK_SIZE, wz0 = cz * CHUNK_SIZE;
-        for (let j = 0; j <= 4; j++) {
-            for (let i = 0; i <= 4; i++) {
-                const x = wx0 + i * 4, z = wz0 + j * 4;
-                const h = WorldGen.getHeight(x, z);
-                const isW = h < WATER_LEVEL;
-                const bio = WorldGen.biome(x, z);
-                let c;
-                if (isW) c = [0.14, 0.42, 0.72];
-                else if (h <= WATER_LEVEL + 2) c = [0.86, 0.80, 0.56];
-                else if (h >= 34) c = [0.82, 0.84, 0.88];
-                else if (h >= 24) c = [0.42, 0.46, 0.44];
-                else if (bio === 'sakura') c = [0.93, 0.62, 0.76];
-                else if (bio === 'forest') c = [0.14, 0.40, 0.18];
-                else if (bio === 'swamp') c = [0.28, 0.42, 0.22];
-                else if (bio === 'desert') c = [0.88, 0.76, 0.48];
-                else if (bio === 'mountain') c = [0.45, 0.47, 0.45];
-                else c = [0.36, 0.66, 0.28];
-                pos.push(x, isW ? WATER_LEVEL + 0.2 : h + 1, z);
-                col.push(c[0], c[1], c[2]);
-            }
-        }
-        for (let j = 0; j < 4; j++) {
-            for (let i = 0; i < 4; i++) {
-                const a = j * 5 + i, b = a + 1, c2 = a + 5, d = c2 + 1;
-                idx.push(a, c2, b, b, c2, d);
-            }
-        }
-        const g = new THREE.BufferGeometry();
-        g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-        g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-        g.setIndex(idx);
-        g.computeVertexNormals();
-        const mesh = new THREE.Mesh(g, farMat);
-        scene.add(mesh);
-        return mesh;
+    // ---- FAR TERRAIN (STEPPED VOXEL, RAMAH ENTRY-LEVEL) ----
+const FAR_RINGS_NORMAL = 5, FAR_RINGS_MAX = 9;
+const farRings = () => (window.__rezzMaxOn ? FAR_RINGS_MAX : FAR_RINGS_NORMAL);
+const farMeshes = new Map();
+let farMat = null;
+let farWaterMat = null;
+let farQueue = [];
+let farLastPCX = null, farLastPCZ = null;
+
+function clearFarTerrain() {
+    for (const m of farMeshes.values()) {
+        scene.remove(m);
+        m.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
     }
-    function clearFarTerrain() {
-        for (const m of farMeshes.values()) { scene.remove(m); m.geometry.dispose(); }
-        farMeshes.clear();
-        farQueue = [];
-        farLastPCX = null; farLastPCZ = null;
+    farMeshes.clear();
+    farQueue = [];
+    farLastPCX = null;
+    farLastPCZ = null;
+}
+
+function getFarStepForRing(ring, baseR) {
+    const d = Math.max(1, ring - baseR);
+    if (d <= 2) return 4;
+    if (d <= 5) return 8;
+    return 16;
+}
+
+function sampleSteppedHeight(x, z, step) {
+    const rawH = WorldGen.getHeight(x, z);
+    const clampedH = Math.max(WATER_LEVEL - 6, Math.min(96, rawH));
+    return Math.floor(clampedH / step) * step;
+}
+
+function pushQuadFlat(pos, norm, col, idx, p0, p1, p2, p3, n, rgb) {
+    const base = pos.length / 3;
+    const pts = [p0, p1, p2, p3];
+    for (let i = 0; i < 4; i++) {
+        pos.push(pts[i][0], pts[i][1], pts[i][2]);
+        norm.push(n[0], n[1], n[2]);
+        col.push(rgb[0], rgb[1], rgb[2]);
     }
-    function updateFarTerrain(force, pcx, pcz) {
-        if (!scene) return;
-        if (force) clearFarTerrain();
-        const r = state.renderDistance;
-        if (pcx !== farLastPCX || pcz !== farLastPCZ) {
-            farLastPCX = pcx; farLastPCZ = pcz;
-            const needed = new Set();
-            farQueue = [];
-            for (let dx = -(r + farRings()); dx <= r + farRings(); dx++) {
-                for (let dz = -(r + farRings()); dz <= r + farRings(); dz++) {
-                    const ring = Math.max(Math.abs(dx), Math.abs(dz));
-                    if (ring <= r || ring > r + farRings()) continue;
-                    const cx = pcx + dx, cz = pcz + dz, key = chunkKey(cx, cz);
-                    needed.add(key);
-                    if (!farMeshes.has(key) && !chunks.has(key)) farQueue.push({ cx, cz, key, dist: Math.hypot(dx, dz) });
-                }
-            }
-            for (const [key, m] of farMeshes.entries()) {
-                if (!needed.has(key)) { scene.remove(m); m.geometry.dispose(); farMeshes.delete(key); }
-            }
-            farQueue.sort((a, b) => a.dist - b.dist);
-        }
-        const t0 = performance.now();
-        while (farQueue.length > 0 && performance.now() - t0 < 2) {
-            const item = farQueue.shift();
-            if (!farMeshes.has(item.key) && !chunks.has(item.key)) farMeshes.set(item.key, buildFarChunk(item.cx, item.cz));
+    idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+}
+
+function farBiomeColor(x, z, h, isWater) {
+    if (isWater) return [0.15, 0.43, 0.72];
+    const bio = WorldGen.biome(x, z);
+    if (h <= WATER_LEVEL + 2) return [0.85, 0.79, 0.56];
+    if (h >= 48) return [0.84, 0.87, 0.91];
+    if (h >= 34) return [0.46, 0.49, 0.48];
+    if (bio === 'sakura') return [0.90, 0.60, 0.74];
+    if (bio === 'forest') return [0.16, 0.42, 0.20];
+    if (bio === 'swamp') return [0.28, 0.42, 0.23];
+    if (bio === 'desert') return [0.86, 0.74, 0.48];
+    if (bio === 'mountain') return [0.48, 0.50, 0.49];
+    return [0.36, 0.64, 0.29];
+}
+
+function buildFarChunk(cx, cz, ring = 1) {
+    if (!farMat) {
+        farMat = new THREE.MeshLambertMaterial({ vertexColors: true, fog: true });
+    }
+    if (!farWaterMat) {
+        farWaterMat = new THREE.MeshLambertMaterial({
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.78,
+            fog: true
+        });
+    }
+
+    const rBase = state.renderDistance;
+    const step = getFarStepForRing(ring, rBase);
+    const cells = Math.max(2, Math.round(CHUNK_SIZE / step));
+    const wx0 = cx * CHUNK_SIZE;
+    const wz0 = cz * CHUNK_SIZE;
+
+    const heights = new Int32Array((cells + 2) * (cells + 2));
+    const hIdx = (ix, iz) => (iz + 1) * (cells + 2) + (ix + 1);
+
+    for (let iz = -1; iz <= cells; iz++) {
+        for (let ix = -1; ix <= cells; ix++) {
+            const wx = wx0 + ix * step;
+            const wz = wz0 + iz * step;
+            heights[hIdx(ix, iz)] = sampleSteppedHeight(wx, wz, step);
         }
     }
 
+    const pos = [], norm = [], col = [], idx = [];
+    const wpos = [], wnorm = [], wcol = [], widx = [];
+    const SHALLOW = [0.40, 0.78, 0.90], DEEP = [0.10, 0.35, 0.64];
+
+    for (let iz = 0; iz < cells; iz++) {
+        for (let ix = 0; ix < cells; ix++) {
+            const x0 = wx0 + ix * step, x1 = x0 + step;
+            const z0 = wz0 + iz * step, z1 = z0 + step;
+            const h = heights[hIdx(ix, iz)];
+            const isWater = h < WATER_LEVEL;
+
+            const topY = isWater ? WATER_LEVEL : h;
+            const landCol = farBiomeColor(x0 + step * 0.5, z0 + step * 0.5, h, false);
+
+            // Atap kotak (selalu datar, tanpa interpolasi miring)
+            pushQuadFlat(
+                pos, norm, col, idx,
+                [x0, topY, z1], [x1, topY, z1], [x1, topY, z0], [x0, topY, z0],
+                [0, 1, 0], landCol
+            );
+
+            // Dinding tegak hanya ke tetangga yang lebih rendah (cegah tirai/sisir)
+            const nEast = heights[hIdx(ix + 1, iz)];
+            if (nEast < topY) {
+                const baseY = Math.max(WATER_LEVEL - 4, nEast);
+                pushQuadFlat(pos, norm, col, idx, [x1, baseY, z1], [x1, baseY, z0], [x1, topY, z0], [x1, topY, z1], [1, 0, 0], landCol);
+            }
+            const nWest = heights[hIdx(ix - 1, iz)];
+            if (nWest < topY) {
+                const baseY = Math.max(WATER_LEVEL - 4, nWest);
+                pushQuadFlat(pos, norm, col, idx, [x0, baseY, z0], [x0, baseY, z1], [x0, topY, z1], [x0, topY, z0], [-1, 0, 0], landCol);
+            }
+            const nSouth = heights[hIdx(ix, iz + 1)];
+            if (nSouth < topY) {
+                const baseY = Math.max(WATER_LEVEL - 4, nSouth);
+                pushQuadFlat(pos, norm, col, idx, [x0, baseY, z1], [x1, baseY, z1], [x1, topY, z1], [x0, topY, z1], [0, 0, 1], landCol);
+            }
+            const nNorth = heights[hIdx(ix, iz - 1)];
+            if (nNorth < topY) {
+                const baseY = Math.max(WATER_LEVEL - 4, nNorth);
+                pushQuadFlat(pos, norm, col, idx, [x1, baseY, z0], [x0, baseY, z0], [x0, topY, z0], [x1, topY, z0], [0, 0, -1], landCol);
+            }
+
+            // Permukaan air jauh (mengikuti fog agar menyatu di cakrawala)
+            if (isWater) {
+                const depth = Math.min(1, (WATER_LEVEL - h) / 8);
+                const wc = [
+                    SHALLOW[0] + (DEEP[0] - SHALLOW[0]) * depth,
+                    SHALLOW[1] + (DEEP[1] - SHALLOW[1]) * depth,
+                    SHALLOW[2] + (DEEP[2] - SHALLOW[2]) * depth
+                ];
+                pushQuadFlat(
+                    wpos, wnorm, wcol, widx,
+                    [x0, WATER_LEVEL + 0.15, z1], [x1, WATER_LEVEL + 0.15, z1],
+                    [x1, WATER_LEVEL + 0.15, z0], [x0, WATER_LEVEL + 0.15, z0],
+                    [0, 1, 0], wc
+                );
+            }
+        }
+    }
+
+    const group = new THREE.Group();
+    if (pos.length) {
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        g.setAttribute('normal', new THREE.Float32BufferAttribute(norm, 3));
+        g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+        g.setIndex(idx);
+        group.add(new THREE.Mesh(g, farMat));
+    }
+    if (wpos.length) {
+        const wg = new THREE.BufferGeometry();
+        wg.setAttribute('position', new THREE.Float32BufferAttribute(wpos, 3));
+        wg.setAttribute('normal', new THREE.Float32BufferAttribute(wnorm, 3));
+        wg.setAttribute('color', new THREE.Float32BufferAttribute(wcol, 3));
+        wg.setIndex(widx);
+        const wm = new THREE.Mesh(wg, farWaterMat);
+        wm.renderOrder = 1;
+        group.add(wm);
+    }
+    return group;
+}
+
+function updateFarTerrain(force, pcx, pcz) {
+    if (!scene) return;
+    if (force) clearFarTerrain();
+    const r = state.renderDistance;
+    const rings = farRings();
+    const needed = new Set();
+
+    if (force || pcx !== farLastPCX || pcz !== farLastPCZ) {
+        farLastPCX = pcx;
+        farLastPCZ = pcz;
+        farQueue = [];
+        for (let dx = -(r + rings); dx <= r + rings; dx++) {
+            for (let dz = -(r + rings); dz <= r + rings; dz++) {
+                const ring = Math.max(Math.abs(dx), Math.abs(dz));
+                if (ring <= r || ring > r + rings) continue;
+                const cx = pcx + dx, cz = pcz + dz;
+                const key = chunkKey(cx, cz);
+                needed.add(key);
+                if (!farMeshes.has(key) && !chunks.has(key)) {
+                    farQueue.push({ cx, cz, key, ring, dist: Math.hypot(dx, dz) });
+                }
+            }
+        }
+        farQueue.sort((a, b) => a.dist - b.dist);
+
+        // Bersihkan chunk jauh yang sudah keluar ring atau sudah jadi near chunk
+        for (const [key, mesh] of farMeshes.entries()) {
+            if (!needed.has(key) || chunks.has(key)) {
+                scene.remove(mesh);
+                mesh.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+                farMeshes.delete(key);
+            }
+        }
+    }
+
+    // Proses maksimal 2 chunk jauh per panggilan agar frame tetap stabil di entry-level
+    let budget = 2;
+    while (budget-- > 0 && farQueue.length) {
+        const item = farQueue.shift();
+        if (chunks.has(item.key) || farMeshes.has(item.key)) continue;
+        const mesh = buildFarChunk(item.cx, item.cz, item.ring);
+        scene.add(mesh);
+        farMeshes.set(item.key, mesh);
+    }
+}
+
+    // Jarak chunk asli: Photoreal (MAX) memakai radius yang diperlebar, mode lain tetap
+    window.__effRadius = () => state.renderDistance;
+    // Skor antrean: chunk di depan kamera didahulukan
+    const chunkScore = (item, pcx, pcz, f) => {
+        const dx = item.cx - pcx, dz = item.cz - pcz;
+        const d = Math.hypot(dx, dz) || 0.001;
+        const facing = (dx * f.x + dz * f.z) / d;
+        return d - facing * 1.5;
+    };
     function updateChunksAroundPlayer(force = false) {
         if (!scene) return;
         const pcx = Math.floor(player.pos.x / CHUNK_SIZE);
@@ -4865,7 +5174,7 @@ root.userData = { armL, armR, legL, legR, skinMat, head, torso, hair, neckPivot 
             lastPlayerChunkX = pcx; lastPlayerChunkZ = pcz;
             ensureVillagesAround(player.pos.x, player.pos.z);
 
-            const r = state.renderDistance;
+            const r = (window.__effRadius ? window.__effRadius() : state.renderDistance);
             const needed = new Set();
             pendingChunkQueue.length = 0;
 
@@ -4879,7 +5188,9 @@ root.userData = { armL, armR, legL, legR, skinMat, head, torso, hair, neckPivot 
                     }
                 }
             }
-            pendingChunkQueue.sort((a, b) => a.dist - b.dist);
+            const __f = new THREE.Vector3();
+            if (typeof camera !== 'undefined' && camera) camera.getWorldDirection(__f);
+            pendingChunkQueue.sort((a, b) => chunkScore(a, pcx, pcz, __f) - chunkScore(b, pcx, pcz, __f));
 
             for (const [key, chunk] of chunks.entries()) {
                 if (!needed.has(key)) {
@@ -4909,7 +5220,16 @@ root.userData = { armL, armR, legL, legR, skinMat, head, torso, hair, neckPivot 
                 buildChunkMesh(item.cx, item.cz);
             }
         }
-        updateFarTerrain(force, pcx, pcz);
+        if (farMeshes.size) clearFarTerrain();
+        if (window.__rebuildQueue && window.__rebuildQueue.length) {
+            const __rq = performance.now();
+            while (window.__rebuildQueue.length && performance.now() - __rq < 6) {
+                const k = window.__rebuildQueue.shift();
+                if (!chunks.has(k)) continue;
+                const [a, b] = k.split(',').map(Number);
+                buildChunkMesh(a, b);
+            }
+        }
     }
 
     // ===================== INTERAKSI KASUR & PINTU OTOMATIS =====================
@@ -5148,9 +5468,16 @@ root.userData = { armL, armR, legL, legR, skinMat, head, torso, hair, neckPivot 
         const headMat = new THREE.MeshLambertMaterial({ color: kind === 'pig' ? 0xf9a8d4 : kind === 'sheep' ? 0xe2e8f0 : kind === 'cow' ? 0x451a03 : 0xfbbf24 });
 
         if (kind === 'fish') {
-            const body = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.25, 0.2), bodyMat);
-            const tail = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.28, 0.12), headMat);
-            tail.position.set(-0.28, 0, 0);
+            // ukuran dan warna ikan bisa diatur dari shader (creatures.fish); kosong = bentuk bawaan
+            const fc = (window.__packCreatures && window.__packCreatures.fish) || {};
+            const clampN = (v, lo, hi, d) => (typeof v === 'number' && isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d);
+            const bs = Array.isArray(fc.body) && fc.body.length === 3 ? fc.body.map((v) => clampN(v, 0.05, 1.5, 0.3)) : [0.45, 0.25, 0.2];
+            const ts = Array.isArray(fc.tail) && fc.tail.length === 3 ? fc.tail.map((v) => clampN(v, 0.05, 1.5, 0.2)) : [0.18, 0.28, 0.12];
+            if (typeof fc.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(fc.color)) bodyMat.color.set(fc.color);
+            if (typeof fc.tailColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(fc.tailColor)) headMat.color.set(fc.tailColor);
+            const body = new THREE.Mesh(new THREE.BoxGeometry(bs[0], bs[1], bs[2]), bodyMat);
+            const tail = new THREE.Mesh(new THREE.BoxGeometry(ts[0], ts[1], ts[2]), headMat);
+            tail.position.set(-0.28 * bs[0] / 0.45, 0, 0);
             group.add(body, tail);
         } else {
             const body = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.55, 0.55), bodyMat);
@@ -7534,7 +7861,6 @@ root.userData = { armL, armR, legL, legR, skinMat, head, torso, hair, neckPivot 
             syncCameraToPlayer();
             showToast(state.thirdPerson ? 'Kamera: Karakter Terlihat' : 'Kamera: First-Person');
         }
-        if (e.code === 'KeyR') document.getElementById('btn-hud-save').click();
         if (e.code === 'KeyY') document.getElementById('btn-hud-pause').click();
         if (e.code === 'KeyZ' && !e.repeat) { const cb = document.getElementById('ctx-action-btn'); if (cb && cb.style.display !== 'none') cb.click(); }
         if (state.isSleeping && e.code === 'Space') wakeUpFromBed();
@@ -7637,7 +7963,7 @@ root.userData = { armL, armR, legL, legR, skinMat, head, torso, hair, neckPivot 
                 (camera ? camera.position.y : 0) + sunY * __sd,
                 (camera ? camera.position.z : 0) + sunZ * __sd
             );
-            sunDiscMesh.visible = sunH > -0.15 && !window.__rezzUltraOn;
+            sunDiscMesh.visible = sunH > -0.15 && !window.__rezzUltraOn && !window.__rezzMaxOn;
             if (sunDiscMesh.material && sunDiscMesh.material.color) {
                 sunDiscMesh.material.color.set(0xfef08a).lerp(new THREE.Color(0xff7a2e), duskF);
             }
@@ -7659,7 +7985,7 @@ root.userData = { armL, armR, legL, legR, skinMat, head, torso, hair, neckPivot 
         const __ml = Math.hypot(sunX, sunY, sunZ) || 1;
         const __md = 225 / __ml; // bulan di jarak tetap, di seberang matahari
         moon.position.set((camera ? camera.position.x : 0) - sunX * __md, Math.max(20, -sunY * __md), (camera ? camera.position.z : 0) - sunZ * __md);
-        moon.visible = sunH < 0.1;
+        moon.visible = sunH < 0.1 && !window.__rezzMaxOn;
         updateLightGlows(dayF, dt);
 
         const dayC = new THREE.Color(0x7dd3fc);
@@ -7668,11 +7994,15 @@ root.userData = { armL, armR, legL, legR, skinMat, head, torso, hair, neckPivot 
         scene.background.lerp(new THREE.Color(0xf7915a), duskF * 0.6);
         if (isRaining) scene.background.multiplyScalar(0.72);
         if (scene.fog) {
-            const farD = (state.renderDistance + farRings() + 1) * CHUNK_SIZE * 0.9;
-            scene.fog.color.copy(scene.background);
-            scene.fog.far = farD;
+            const farD = (window.__effRadius ? window.__effRadius() : state.renderDistance) * CHUNK_SIZE;
+            if (typeof camera !== 'undefined' && camera) {
+                const want = Math.max(240, farD * 1.4);
+                if (Math.abs(camera.far - want) > 0.5) { camera.far = want; camera.updateProjectionMatrix(); }
+            }
+            scene.fog.color.set(0xffffff);
+            scene.fog.far = farD * 1.6;
             // kabut lembut: mulai memudar dari 60% jarak render, supaya chunk tepi muncul halus tanpa menutupi matahari/bulan (sudah fog:false)
-            scene.fog.near = farD * 0.72;
+            scene.fog.near = farD * 1.0;
         }
 
         if (skyPropsGroup && camera) {
@@ -7680,6 +8010,12 @@ root.userData = { armL, armR, legL, legR, skinMat, head, torso, hair, neckPivot 
         }
         if (cloudsGroup) {
             for (const c of cloudsGroup.children) {
+                c.position.x += dt * 0.9;
+                if (c.position.x > 110) c.position.x = -110;
+            }
+        }
+        if (window.__stdClouds) {
+            for (const c of window.__stdClouds.children) {
                 c.position.x += dt * 0.9;
                 if (c.position.x > 110) c.position.x = -110;
             }
@@ -8202,14 +8538,14 @@ root.userData = { armL, armR, legL, legR, skinMat, head, torso, hair, neckPivot 
 
         const bar = document.getElementById('loading-bar');
         const text = document.getElementById('loading-text');
+        const setBar = (p) => { if (bar) bar.style.width = Math.max(0, Math.min(100, p)) + '%'; };
 
         setTimeout(() => {
-            if (bar) bar.style.width = '100%';
             showMainMenu();
         }, 1200);
 
         requestAnimationFrame(() => {
-            if (bar) bar.style.width = '35%';
+            setBar(20);
             if (text) text.textContent = 'Menyiapkan antarmuka...';
             try {
                 renderHotbar();
@@ -8218,14 +8554,17 @@ root.userData = { armL, armR, legL, legR, skinMat, head, torso, hair, neckPivot 
             } catch (e) {}
 
             requestAnimationFrame(() => {
-                if (bar) bar.style.width = '75%';
+                setBar(40);
                 if (text) text.textContent = 'Menyiapkan mesin 3D & desa...';
                 try {
+                    setBar(45);
                     if (initThreeEngine()) {
                         const sy = WorldGen.getHeight(8, 8) + 3;
                         player.pos.y = sy;
                         state.lastGroundY = sy;
+                        const __need = Math.pow(2 * state.renderDistance + 1, 2);
                         updateChunksAroundPlayer(true);
+                        setBar(45 + 50 * Math.min(1, chunks.size / __need));
                         updateMenuShowcaseCamera(0);
                         if (!renderLoopStarted) {
                             renderLoopStarted = true;
@@ -8235,7 +8574,7 @@ root.userData = { armL, armR, legL, legR, skinMat, head, torso, hair, neckPivot 
                     }
                 } catch (e) {}
 
-                if (bar) bar.style.width = '100%';
+                setBar(100);
                 if (text) text.textContent = 'Siap!';
                 setTimeout(showMainMenu, 120);
             });
@@ -8257,7 +8596,9 @@ root.userData = { armL, armR, legL, legR, skinMat, head, torso, hair, neckPivot 
             state.isFlying = false;
             state.isSleeping = false;
             document.getElementById('sleep-overlay').style.display = 'none';
-            WorldGen.seed = 1337 + Math.floor(Math.random() * 10000);
+            WorldGen.seed = window.__forceSeed || (1337 + Math.floor(Math.random() * 10000));
+            window.__forceSeed = null;
+            if (window.__mpReset) window.__mpReset();
             clearCurrentChunksFromScene();
             const spot = findSafeSpawn();
             const sy = spot.y;
@@ -8302,7 +8643,7 @@ root.userData = { armL, armR, legL, legR, skinMat, head, torso, hair, neckPivot 
         document.getElementById('projects-modal').classList.add('hidden');
     });
 
-    document.getElementById('btn-save-world').addEventListener('click', openSaveProjectModal);
+    document.getElementById('btn-save-world').addEventListener('click', () => { if (window.__openPackPanel) window.__openPackPanel(); });
     document.getElementById('btn-hud-save').addEventListener('click', openSaveProjectModal);
     document.getElementById('btn-close-save-modal').addEventListener('click', () => {
         document.getElementById('save-project-modal').classList.add('hidden');
@@ -8318,7 +8659,7 @@ root.userData = { armL, armR, legL, legR, skinMat, head, torso, hair, neckPivot 
     document.getElementById('btn-close-settings').addEventListener('click', () => {
         document.getElementById('settings-modal').classList.add('hidden');
     });
-    document.getElementById('btn-back-menu').addEventListener('click', () => {
+    window.__backToMenu = () => {
         state.isPlaying = false;
         state.isSleeping = false;
         document.getElementById('sleep-overlay').style.display = 'none';
@@ -8327,7 +8668,7 @@ root.userData = { armL, armR, legL, legR, skinMat, head, torso, hair, neckPivot 
         document.getElementById('settings-modal').classList.add('hidden');
         document.getElementById('hud-layer').classList.add('hidden');
         document.getElementById('main-menu').classList.remove('hidden');
-    });
+    };
     document.getElementById('btn-hud-pause').addEventListener('click', () => {
         document.getElementById('settings-modal').classList.remove('hidden');
     });
@@ -8693,10 +9034,6 @@ root.userData = { armL, armR, legL, legR, skinMat, head, torso, hair, neckPivot 
 (function patchShaderModes() {
     const MODE_KEY = 'rezz_shader_mode';
     const MODES = {
-        smooth:  { label: 'SMOOTH',  shadows: true,  mapSize: 1024, moon: 0.5, wet: 0.6, rimPow: 3.0, sheen: 0.5, oil: 0.18, detail: 0.0,  sat: 1.0,  con: 1.0,  comp: 0.0, glass: 0, haze: 0, stars: false, spec: 0x666666, shine: 60, drops: false, spawn: 0,  transOp: 0.5,  waterOp: 0.36, waterCol: 0xd9f4ff },
-        standar: { label: 'STANDAR', shadows: true,  mapSize: 1024, moon: 0.6, wet: 1.0, rimPow: 2.5, sheen: 0.9, oil: 0.42, detail: 0.85, sat: 1.14, con: 1.06,  comp: 1.4, glass: 1, haze: 0, stars: false, spec: 0x2b2b2b, shine: 40, drops: true,  spawn: 26, transOp: 0.5,  waterOp: 0.36, waterCol: 0xd9f4ff },
-        ultra:   { label: 'ULTRA', shadows: true, mapSize: 2048, moon: 0.7, wet: 1.2, rimPow: 2.2, sheen: 1.1, oil: 0.55, detail: 1.0, sat: 1.26, con: 1.14, comp: 1.6, glass: 1, haze: 0, stars: true, spec: 0x3a3a3a, shine: 50, drops: true, spawn: 34, transOp: 0.5, waterOp: 0.3, waterCol: 0xbff3ff },
-        max:     { label: 'MAX', shadows: true, mapSize: 2048, moon: 0.8, wet: 1.3, rimPow: 2.0, sheen: 1.0, oil: 0.5, detail: 1.0, sat: 1.3, con: 1.16, comp: 1.8, haze: 0, glass: 1, stars: true, max: true, spec: 0x3a3a3a, shine: 60, drops: true, spawn: 40, transOp: 0.5, waterOp: 0.3, waterCol: 0xbff3ff },
         off:     { label: 'MATI',    shadows: false, mapSize: 1024, moon: 0,   wet: 0,   rimPow: 3.0, sheen: 0,   oil: 0,    detail: 0.0,  sat: 1.0,  con: 1.0,  comp: 0.0, glass: 0, haze: 0, stars: false, spec: 0x000000, shine: 1,  drops: false, spawn: 0,  transOp: 0.78, waterOp: 0.45, waterCol: 0xffffff }
     };
     const SU = { uWet: { value: 0 }, uRimPow: { value: 3 }, uSheen: { value: 0 }, uOil: { value: 0 }, uDetail: { value: 0 }, uSat: { value: 1 }, uCon: { value: 1 }, uComp: { value: 0 }, uHaze: { value: 0 }, uGrade: { value: 0 }, uGlass: { value: 0 }, uMax: { value: 0 } };
@@ -8816,8 +9153,10 @@ varying vec3 vWNorm;
         if (obj.isMesh) obj.castShadow = on;
         if (obj.traverse) obj.traverse((m) => { if (m.isMesh) m.castShadow = on; });
     }
+    // konfigurasi mode yang sedang aktif, ditambah pengaturan dari paket shader
+    function packCfg() { return Object.assign({}, MODES[mode], window.__packSettings || {}); }
     function applyCasters() {
-        const on = MODES[mode].shadows;
+        const on = packCfg().shadows;
         for (const ch of chunks.values()) {
             if (ch.solidMesh) { ch.solidMesh.castShadow = on; ch.solidMesh.receiveShadow = true; }
             if (ch.propGroup) setCasters(ch.propGroup, on);
@@ -8825,7 +9164,7 @@ varying vec3 vWNorm;
         applyDynamicCasters();
     }
     function applyDynamicCasters() {
-        const on = MODES[mode].shadows;
+        const on = packCfg().shadows;
         if (typeof playerModelGroup !== 'undefined') setCasters(playerModelGroup, on);
         if (typeof creatures !== 'undefined') for (const c of creatures) setCasters(c.mesh, on);
     }
@@ -8842,7 +9181,7 @@ varying vec3 vWNorm;
         light.shadow.normalBias = 0.03;
     }
 
-    // ---------- tetesan hujan (STANDAR) ----------
+    // ---------- efek tetesan air hujan (aktif bila paket shader mengatur drops) ----------
     const RIPPLE_COUNT = 48, RADIUS = 12;
     const ringCanvas = document.createElement('canvas');
     ringCanvas.width = 64; ringCanvas.height = 64;
@@ -8920,21 +9259,36 @@ varying vec3 vWNorm;
             b.style.color = on ? '#0f172a' : '#67e8f9';
         });
     }
+    window.__applyModeNow = () => applyMode('off');
     function applyMode(m) {
+        m = window.__packMode || 'off'; // mode dari paket shader yang terpasang; kosong = polos
+        if (!MODES[m]) m = 'off';
         const prevMax = !!window.__rezzMaxOn;
+        const prevUltra = !!window.__rezzUltraOn;
         mode = m;
-        window.__rezzMaxOn = !!MODES[m].max;
-        if (prevMax !== window.__rezzMaxOn) {
-            for (const k of chunks.keys()) { const [a, b] = k.split(',').map(Number); buildChunkMesh(a, b); }
+        window.__rezzMaxOn = !!Object.assign({}, MODES[m], window.__packSettings || {}).max;
+        window.__rezzUltraOn = (m === 'ultra');
+        if (window.__leafSwayU) window.__leafSwayU.value = window.__rezzMaxOn ? 1 : 0;
+        if (prevMax !== window.__rezzMaxOn || prevUltra !== window.__rezzUltraOn) {
+            window.__rebuildQueue = Array.from(chunks.keys()); // dibangun bertahap, tidak sekaligus
         }
-        const c = MODES[m];
+        const c = Object.assign({}, MODES[m], window.__packSettings || {});
         SU.uWet.value = c.wet; SU.uRimPow.value = c.rimPow; SU.uSheen.value = c.sheen; SU.uOil.value = c.oil;
         SU.uDetail.value = c.detail; SU.uSat.value = c.sat; SU.uCon.value = c.con; SU.uComp.value = c.comp; SU.uHaze.value = c.haze || 0; SU.uGrade.value = 0; SU.uGlass.value = c.glass ? 1 : 0; SU.uMax.value = c.max ? 1 : 0;
-        if (cloudsGroup) cloudsGroup.visible = !c.max && m !== 'ultra'; window.__rezzUltraOn = (m === 'ultra'); WU.uWaterUltra.value = (c.haze > 0 || c.max) ? 1 : 0; WU.uWaterThin.value = (m === 'ultra') ? 1 : 0; WU.uWaterAmp.value = c.max ? 2.4 : 1; WU.uWaterMax.value = c.max ? 1 : 0; window.__rezzMaxOn = !!c.max;
-        if (sunLight) { sunLight.shadow.bias = c.max ? -0.0004 : -0.0006; sunLight.shadow.normalBias = c.max ? 0.02 : 0.03; }
-        if (moonLight) { moonLight.shadow.bias = c.max ? -0.0004 : -0.0006; }
+        if (cloudsGroup) cloudsGroup.visible = !c.max && m !== 'ultra'; if (window.__buildOvalClouds) window.__buildOvalClouds(c.clouds); window.__rezzUltraOn = (m === 'ultra'); WU.uWaterUltra.value = (c.haze > 0 || c.max) ? 1 : 0; WU.uWaterThin.value = (m === 'ultra') ? 1 : 0; WU.uWaterAmp.value = c.max ? 2.4 : 1; WU.uWaterMax.value = c.max ? 1 : 0; window.__rezzMaxOn = !!c.max;
+        window.__packWaterGlsl = (c.water && typeof c.water.glsl === 'string') ? c.water.glsl : '';
+        window.__packCreatures = c.creatures || {};
+        if (waterMaterial) waterMaterial.needsUpdate = true;
+        if (c.water) {
+            try {
+                if (typeof c.water.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(c.water.color)) WU.uWaterCol.value.set(c.water.color);
+                if (typeof c.water.waveAmp === 'number') WU.uWaveAmp.value = Math.max(0, Math.min(0.3, c.water.waveAmp));
+            } catch (err) { console.warn('Warna air dari shader tidak bisa dipakai:', err && err.message); }
+        }
+        if (sunLight) { sunLight.shadow.bias = c.shadowBias !== undefined ? c.shadowBias : (c.max ? -0.0004 : -0.0006); sunLight.shadow.normalBias = c.shadowNormalBias !== undefined ? c.shadowNormalBias : (c.max ? 0.02 : 0.03); }
+        if (moonLight) { moonLight.shadow.bias = c.shadowBias !== undefined ? c.shadowBias : (c.max ? -0.0004 : -0.0006); }
         if (solidMaterial) solidMaterial.alphaTest = c.max ? 0 : 0.5;
-        if (cloudsGroup) cloudsGroup.children.forEach((m) => { m.material.transparent = c.haze > 0; m.material.opacity = c.haze > 0 ? 0.72 : 1; m.scale.y = c.haze > 0 ? 0.5 : 1; m.material.needsUpdate = true; });
+        if (cloudsGroup) cloudsGroup.children.forEach((grp) => grp.children.forEach((m) => { m.material.transparent = c.haze > 0; m.material.opacity = c.haze > 0 ? 0.72 : 1; m.material.needsUpdate = true; }));
         if (phong) { phong.specular.set(c.spec); phong.shininess = c.shine; }
         if (sunLight) setShadowMapSize(sunLight, c.mapSize);
         if (moonLight) setShadowMapSize(moonLight, c.mapSize);
@@ -8999,7 +9353,7 @@ varying vec3 vWNorm;
             const res = origBuild.apply(this, arguments);
             const ch = chunks.get(chunkKey(cx, cz));
             if (ch) {
-                const on = MODES[mode].shadows;
+                const on = packCfg().shadows;
                 if (ch.solidMesh) { ch.solidMesh.castShadow = on; ch.solidMesh.receiveShadow = true; }
                 if (ch.transMesh) ch.transMesh.receiveShadow = true;
                 if (ch.propGroup) { setCasters(ch.propGroup, on); ch.propGroup.traverse((m) => { if (m.isMesh) m.receiveShadow = true; }); }
@@ -9016,7 +9370,7 @@ varying vec3 vWNorm;
             const now = performance.now();
             const dt = Math.min(0.05, (now - lastT) / 1000);
             lastT = now;
-            const c = MODES[mode];
+            const c = packCfg();
             if (sunLight && moonLight && player && renderer) {
                 // arah matahari dari posisi yang dihitung langit; bulan berlawanan arah
                 const dir = window.__sunDirBase ? window.__sunDirBase.clone() : sunLight.position.clone().normalize();
@@ -9030,7 +9384,7 @@ varying vec3 vWNorm;
                 moonLight.intensity = isDay ? 0 : c.moon;
             }
             if (phong) SU.uWet.value = c.wet * (isRaining ? 1.5 : 1);
-            WU.uTime.value = now / 1000;
+            WU.uTime.value = now / 1000; if (window.__leafTimeU) window.__leafTimeU.value = now / 1000;
             if (sunLight) WU.uSunDir.value.copy(window.__sunDirBase || sunLight.position).normalize();
             if (window.__moonDirBase) WU.uMoonDir.value.copy(window.__moonDirBase).normalize(); else WU.uMoonDir.value.copy(WU.uSunDir.value).negate();
             WU.uSunH.value = window.__sunH || 0;
@@ -9058,7 +9412,7 @@ varying vec3 vWNorm;
                 // senja: langit MAX ikut diberi warna oranye seperti mode lain
                 SKY_U.uHorizonColor.value.lerp(new THREE.Color(0xf7915a), (window.__duskF || 0) * 0.6);
                 SKY_U.uTopColor.value.lerp(new THREE.Color(0x3b4f7a), (window.__duskF || 0) * 0.35);
-                if (!c.max) { const dayW = 1 - nf; SKY_U.uTopColor.value.lerp(new THREE.Color(0x2567c2), 0.6 * dayW); SKY_U.uHorizonColor.value.lerp(new THREE.Color(0xa7d8f7), 0.5 * dayW); SKY_U.uCloudColor.value.lerp(new THREE.Color(0xdde9f5), 0.6 * dayW); }
+                { const dayW = 1 - nf; SKY_U.uTopColor.value.lerp(new THREE.Color(0x2567c2), 0.6 * dayW); SKY_U.uHorizonColor.value.lerp(new THREE.Color(0xa7d8f7), 0.5 * dayW); SKY_U.uCloudColor.value.lerp(new THREE.Color(0xdde9f5), 0.6 * dayW); }
             }
             frame++;
             if (c.shadows && frame % 30 === 0) applyDynamicCasters();
@@ -9319,7 +9673,8 @@ varying vec3 vWNorm;
           '}'
         ].join('\n');
 
-        sh.fragmentShader = injectBeforeMainEnd(fPrefix + '\n' + sh.fragmentShader, fBody);
+        const customWater = (typeof window.__packWaterGlsl === 'string' && window.__packWaterGlsl.length) ? window.__packWaterGlsl : '';
+        sh.fragmentShader = injectBeforeMainEnd(fPrefix + '\n' + sh.fragmentShader, customWater || fBody);
       };
 
       mat.needsUpdate = true;
@@ -9411,13 +9766,13 @@ varying vec3 vWNorm;
                         float nSunSide = fbm(uv + sunShift);
                         float nShadowSide = fbm(uv - sunShift * 1.3);
                         float shape = nBase * 0.72 + nDetail * 0.34;
-                        float density = smoothstep(0.50, 0.80, shape);
+                        float density = smoothstep(0.42, 0.74, shape);
                         float selfShadow = clamp((nBase - nShadowSide) * 2.4 + (1.0 - nDetail) * 0.45, 0.0, 1.0);
                         float litAmount = clamp(0.55 + (nSunSide - nBase) * 2.6 + pow(sunAmt, 4.0) * 0.25, 0.0, 1.0);
                         vec3 shadedCloud = mix(uCloudColor, uCloudShadow, clamp(selfShadow * 0.78, 0.0, 0.82));
                         vec3 finalCloud = mix(shadedCloud, uCloudHighlight, litAmount * 0.38);
                         float edgeFade = smoothstep(0.025, 0.22, dir.y);
-                        sky = mix(sky, finalCloud, density * edgeFade * 0.84);
+                        sky = mix(sky, finalCloud, density * edgeFade * 0.92);
                     }
                     gl_FragColor = vec4(sky, 1.0);
                 }`
@@ -9538,7 +9893,7 @@ varying vec3 vWNorm;
     panel = document.createElement('div');
     panel.id = 'shader-panel';
     panel.style.cssText = 'position:fixed;top:64px;right:10px;z-index:50;display:flex;gap:4px;';
-    for (const key of ['smooth', 'standar', 'ultra', 'max', 'off']) {
+    for (const key of ['off']) {
         const b = document.createElement('button');
         b.dataset.mode = key;
         b.textContent = MODES[key].label;
@@ -10570,6 +10925,21 @@ varying vec3 vWNorm;
     setBtn('btn-hud-inv', ICON.bag, 'Tas');
     setBtn('btn-hud-fs', ICON.fs, 'Layar penuh');
     setBtn('btn-hud-pause', ICON.menu, 'Menu');
+    setBtn('btn-hud-home', sv('<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'), 'Kembali ke menu');
+    const askBackToMenu = () => {
+        if (document.getElementById('home-confirm')) return;
+        const ov = document.createElement('div');
+        ov.id = 'home-confirm';
+        ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:200;padding:12px;box-sizing:border-box;';
+        ov.innerHTML = '<div style="background:#111827;color:#e5e7eb;border-radius:12px;padding:18px;max-width:320px;width:100%;text-align:center;">' +
+            '<div style="font-size:1.05rem;margin-bottom:14px;">Kembali ke menu?</div>' +
+            '<div style="display:flex;gap:10px;"><button id="home-no" class="pixel-btn" style="flex:1;">BATAL</button>' +
+            '<button id="home-yes" class="pixel-btn primary" style="flex:1;">OKE</button></div></div>';
+        document.body.appendChild(ov);
+        document.getElementById('home-no').onclick = () => ov.remove();
+        document.getElementById('home-yes').onclick = () => { ov.remove(); if (window.__backToMenu) window.__backToMenu(); };
+    };
+    document.getElementById('btn-hud-home').addEventListener('click', (e) => { e.stopPropagation(); askBackToMenu(); });
     window.__setHudEye = (hidden) => {
         // UI tampil -> mata tercoret (klik untuk sembunyikan); UI tersembunyi -> mata biasa (klik untuk tampilkan)
         if (hidden) setBtn('btn-hud-hide', ICON.eye, 'Tampilkan UI');
@@ -10612,6 +10982,142 @@ varying vec3 vWNorm;
     }
 })();
 
+
+
+// ===================== PILIHAN SHADER: PANEL TENGAH, NAMA PHOTOREAL, KUNCI PER SHADER =====================
+(function patchShaderPicker() {
+    const LABEL = { off: 'MATI' };
+    const ORDER = ['off'];
+    const LOCKED = { ultra: true, max: true };
+    const CODE = '11112007';
+    const KEY = 'rezz_shader_unlocked_v2';
+    const getUnlocked = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } };
+    const isUnlocked = (k) => !LOCKED[k] || getUnlocked().indexOf(k) !== -1;
+    const setUnlocked = (k) => { try { const a = getUnlocked(); if (a.indexOf(k) === -1) a.push(k); localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} };
+
+    const panel = document.getElementById('shader-panel');
+    const oldTrig = document.getElementById('btn-hud-shader');
+    if (!panel || !oldTrig) return;
+    const trig = oldTrig.cloneNode(true);
+    oldTrig.parentNode.replaceChild(trig, oldTrig);
+
+    panel.style.cssText = 'position:fixed;display:none;z-index:70;width:min(268px,86vw);max-height:calc(100vh - 110px);overflow-y:auto;padding:14px;border-radius:16px;background:linear-gradient(160deg, rgba(10,26,38,0.94), rgba(5,12,18,0.95));border:1px solid rgba(0,240,255,0.35);box-shadow:0 10px 30px rgba(0,0,0,0.55), 0 0 18px rgba(0,240,255,0.12);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#e9fdff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;flex-direction:column;gap:8px;';
+    const head = document.createElement('div');
+    head.innerHTML = '<div style="font-size:10px;letter-spacing:1.6px;color:#22d3ee;font-weight:800;">SHADER</div><div style="font-size:12px;color:#8eb2bf;margin-top:2px;">Pilih tampilan dunia</div>';
+    panel.insertBefore(head, panel.firstChild);
+    const GRAD = { off: ['#64748b', '#334155'] };
+    const DESC = { off: 'Tanpa shader, paling ringan' };
+    const btns = ORDER.map((k) => panel.querySelector('button[data-mode="' + k + '"]')).filter(Boolean);
+    btns.forEach((b) => panel.appendChild(b));
+    const refreshLabels = () => btns.forEach((b) => {
+        const k = b.dataset.mode;
+        const locked = LOCKED[k] && !isUnlocked(k);
+        let active = false;
+        try { active = localStorage.getItem('rezz_shader_mode') === k; } catch (e) {}
+        b.innerHTML = '<div style="font:800 14px system-ui,-apple-system,sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4);">' + (locked ? '🔒 ' : '') + LABEL[k] + (active ? ' ✓' : '') + '</div>' +
+            '<div style="font:12px system-ui,-apple-system,sans-serif;color:rgba(255,255,255,.9);margin-top:2px;">' + DESC[k] + '</div>';
+        b.style.cssText = 'display:block;padding:10px 12px;border:' + (active ? '2px solid #ffffff' : '0') + ';border-radius:12px;cursor:pointer;width:100%;text-align:left;background:linear-gradient(135deg,' + GRAD[k][0] + ',' + GRAD[k][1] + ');box-shadow:0 4px 12px rgba(0,0,0,.25);' + (locked ? 'filter:saturate(.45) brightness(.8);' : '');
+    });
+    refreshLabels();
+    // setelah handler asli memilih shader, warna dan status aktif diperbarui
+    panel.addEventListener('click', () => refreshLabels());
+
+    const openPanel = (on) => {
+        panel.style.display = on ? 'flex' : 'none';
+        panel.classList.toggle('open', on);
+    };
+    trig.addEventListener('click', (e) => {
+        e.stopPropagation();
+        refreshLabels();
+        const r = trig.getBoundingClientRect();
+        panel.style.top = (r.bottom + 6) + 'px';
+        panel.style.right = (window.innerWidth - r.right) + 'px';
+        panel.style.left = 'auto';
+        openPanel(!panel.classList.contains('open'));
+    });
+    document.addEventListener('click', (e) => {
+        if (panel.classList.contains('open') && !panel.contains(e.target) && !trig.contains(e.target)) openPanel(false);
+    });
+
+    const dlg = document.createElement('div');
+    dlg.id = 'shader-lock';
+    dlg.style.cssText = 'position:fixed;inset:0;z-index:400;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6);font-family:sans-serif;';
+    dlg.innerHTML = '<div style="width:min(86vw,320px);background:#0f172a;border:1px solid #2563eb;border-radius:16px;padding:18px;color:#e5e7eb;">' +
+        '<div id="lock-title" style="font-weight:700;font-size:16px;margin-bottom:6px;">Shader terkunci</div>' +
+        '<div style="font-size:13px;color:#9ca3af;margin-bottom:14px;">Buka shader ini dengan menonton iklan singkat atau masukkan kode.</div>' +
+        '<button id="lock-ad" style="width:100%;padding:12px;border-radius:10px;border:0;background:#2563eb;color:#fff;font:600 14px sans-serif;cursor:pointer;">Tonton iklan</button>' +
+        '<button id="lock-code-toggle" style="width:100%;margin-top:8px;padding:12px;border-radius:10px;border:1.5px solid #2563eb;background:transparent;color:#e5e7eb;font:600 14px sans-serif;cursor:pointer;">Masukkan kode</button>' +
+        '<div id="lock-code-row" style="display:none;margin-top:10px;gap:8px;">' +
+        '<input id="lock-code" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="16" placeholder="Kode" style="flex:1;min-width:0;padding:10px;border-radius:10px;border:1px solid #334155;background:#020617;color:#e5e7eb;font:14px sans-serif;">' +
+        '<button id="lock-code-ok" style="padding:10px 14px;border-radius:10px;border:0;background:#2563eb;color:#fff;font:600 14px sans-serif;cursor:pointer;">Buka</button>' +
+        '</div>' +
+        '<div id="lock-msg" style="font-size:12px;color:#fca5a5;min-height:16px;margin-top:10px;"></div>' +
+        '<button id="lock-cancel" style="width:100%;margin-top:6px;padding:8px;border:0;background:transparent;color:#9ca3af;font:13px sans-serif;cursor:pointer;">Batal</button>' +
+        '</div>';
+    document.body.appendChild(dlg);
+
+    let pendingKey = null;
+    const $ = (id) => document.getElementById(id);
+    const closeLock = () => { dlg.style.display = 'none'; pendingKey = null; };
+    const showLock = (k) => {
+        pendingKey = k;
+        $('lock-title').textContent = 'Shader ' + LABEL[k] + ' terkunci';
+        dlg.style.display = 'flex';
+        $('lock-code-row').style.display = 'none';
+        $('lock-code').value = '';
+        $('lock-msg').textContent = '';
+    };
+    const unlockAndApply = () => {
+        const k = pendingKey;
+        if (k) setUnlocked(k);
+        refreshLabels();
+        closeLock();
+        if (k) { const b = panel.querySelector('button[data-mode="' + k + '"]'); if (b) b.click(); }
+    };
+
+    // tahan klik pada shader yang terkunci sebelum sampai ke handler aslinya
+    panel.addEventListener('click', (e) => {
+        const b = e.target && e.target.closest ? e.target.closest('button[data-mode]') : null;
+        if (!b) return;
+        const k = b.dataset.mode;
+        if (LOCKED[k] && !isUnlocked(k)) {
+            e.stopImmediatePropagation();
+            e.stopPropagation();
+            e.preventDefault();
+            showLock(k);
+        }
+    }, true);
+
+    // iklan contoh: ganti bagian ini dengan SDK iklan asli nanti
+    $('lock-ad').addEventListener('click', () => {
+        let n = 5;
+        const msg = $('lock-msg');
+        msg.style.color = '#9ca3af';
+        msg.textContent = 'Iklan contoh: ' + n + ' detik...';
+        const t = setInterval(() => {
+            n--;
+            if (n > 0) { msg.textContent = 'Iklan contoh: ' + n + ' detik...'; return; }
+            clearInterval(t);
+            msg.textContent = '';
+            unlockAndApply();
+        }, 1000);
+    });
+    $('lock-code-toggle').addEventListener('click', () => {
+        $('lock-code-row').style.display = 'flex';
+        $('lock-code').focus();
+    });
+    const tryCode = () => {
+        const v = ($('lock-code').value || '').trim();
+        if (v === CODE) { unlockAndApply(); return; }
+        const msg = $('lock-msg');
+        msg.style.color = '#fca5a5';
+        msg.textContent = 'Kode salah.';
+    };
+    $('lock-code-ok').addEventListener('click', tryCode);
+    $('lock-code').addEventListener('keydown', (e) => { if (e.key === 'Enter') tryCode(); });
+    $('lock-cancel').addEventListener('click', closeLock);
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) closeLock(); });
+})();
 
 // ===================== ZOOM DUA JARI SAAT UI DISEMBUNYIKAN (SINEMATIK) =====================
 (function patchPinchZoom() {
@@ -10707,23 +11213,56 @@ varying vec3 vWNorm;
 (function patchFlyWings() {
     if (typeof playerModelGroup === 'undefined' || !playerModelGroup) return;
     const wingMat = new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+    // bentuk bulu: ujung runcing, dibuat dari satu bidang untuk tiap helai
+    const featherGeo = (L, w) => {
+        const sh = new THREE.Shape();
+        sh.moveTo(0, 0);
+        sh.quadraticCurveTo(w, L * 0.45, 0, L);
+        sh.quadraticCurveTo(-w, L * 0.45, 0, 0);
+        return new THREE.ShapeGeometry(sh, 6);
+    };
+    const geoRows = [featherGeo(0.42, 0.13), featherGeo(0.5, 0.15), featherGeo(0.56, 0.16)];
+    const geoPrim = featherGeo(0.95, 0.09);
+    // lengkung tulang sayap: dari bahu, naik lalu turun di ujung
+    const P = (t) => ({ x: 1.1 * t, y: 0.28 * Math.sin(Math.PI * t * 0.9) + 0.18 * t });
+    const tanAt = (t) => { const a = P(Math.max(0, t - 0.01)), b = P(t); return Math.atan2(b.y - a.y, b.x - a.x); };
     function buildWing(side) {
-        const shape = new THREE.Shape();
-        shape.moveTo(0, 0);
-        shape.bezierCurveTo(0.25, 0.55, 0.8, 0.7, 1.05, 0.35);
-        shape.bezierCurveTo(0.95, 0.05, 0.85, -0.25, 0.65, -0.45);
-        shape.quadraticCurveTo(0.35, -0.3, 0, -0.12);
-        shape.closePath();
-        const mesh = new THREE.Mesh(new THREE.ShapeGeometry(shape, 8), wingMat);
-        mesh.scale.set(0.6 * side, 0.6, 0.6);
         const hinge = new THREE.Group();
         hinge.position.set(side * 0.1, 1.2, -0.18);
-        hinge.add(mesh);
         hinge.visible = false;
         hinge.userData.side = side;
+        const wing = new THREE.Group();
+        wing.scale.set(0.6 * side, 0.6, 0.6);
+        // lapisan bulu penutup: tiga baris, makin ke ujung makin besar
+        const rows = [
+            { n: 8, geo: geoRows[0], t0: 0.08, t1: 0.9, z: 0.00, tilt: 0.2 },
+            { n: 7, geo: geoRows[1], t0: 0.12, t1: 0.92, z: 0.01, tilt: 0.3 },
+            { n: 5, geo: geoRows[2], t0: 0.25, t1: 0.96, z: 0.02, tilt: 0.4 }
+        ];
+        rows.forEach((r) => {
+            for (let i = 0; i < r.n; i++) {
+                const t = r.t0 + (i / (r.n - 1)) * (r.t1 - r.t0);
+                const pt = P(t);
+                const m = new THREE.Mesh(r.geo, wingMat);
+                m.position.set(pt.x, pt.y, r.z);
+                m.rotation.z = tanAt(t) - Math.PI + r.tilt;
+                wing.add(m);
+            }
+        });
+        // bulu utama panjang di ujung luar, menjuntai ke bawah
+        for (let k = 0; k < 6; k++) {
+            const t = 0.72 + k * 0.045;
+            const pt = P(t);
+            const m = new THREE.Mesh(geoPrim, wingMat);
+            m.position.set(pt.x, pt.y, 0.03);
+            m.rotation.z = tanAt(t) - Math.PI + 0.18 + k * 0.07;
+            wing.add(m);
+        }
+        hinge.add(wing);
         return hinge;
     }
     const wL = buildWing(-1), wR = buildWing(1);
+    wL.userData.isWing = true; wR.userData.isWing = true;
     playerModelGroup.add(wL);
     playerModelGroup.add(wR);
     let flapT = 0;
@@ -10731,74 +11270,518 @@ varying vec3 vWNorm;
     updatePlayerAnimations = function (dt) {
         origAnim.apply(this, arguments);
         const show = state.isFlying && state.thirdPerson && !player.inWater && !state.isSleeping && !state.isSitting;
-        flapT += dt * (show ? 11 : 0);
-        const f = Math.sin(flapT) * 0.35;
+        flapT += dt * (show ? 6 : 0);
+        // kibasan tipis: sayap naik turun pelan
+        const f = Math.sin(flapT) * 0.12;
         [wL, wR].forEach((w) => {
             w.visible = show;
-            w.rotation.z = w.userData.side * (0.35 + f);
+            w.rotation.z = w.userData.side * (0.3 + f);
         });
     };
 })();
 
-// ===================== MINIMAP RINGAN (contoh 12x12 kotak, diperbarui hanya saat pindah 6 blok) =====================
-(function patchMinimapLight() {
-    if (typeof WorldGen === 'undefined') return;
-    const SIZE = 12, PIX = 3, B = 6;
-    const wrap = document.createElement('div');
-    wrap.id = 'minimap-wrap';
-    wrap.style.cssText = 'position:fixed;z-index:20;width:' + (SIZE * PIX) + 'px;height:' + (SIZE * PIX) + 'px;border:2px solid #38bdf8;background:#0f172a;pointer-events:none;';
-    const cv = document.createElement('canvas');
-    cv.width = SIZE * PIX; cv.height = SIZE * PIX;
-    cv.style.cssText = 'width:100%;height:100%;display:block;image-rendering:pixelated;';
-    wrap.appendChild(cv);
-    const arrow = document.createElement('div');
-    arrow.style.cssText = 'position:absolute;left:50%;top:50%;width:0;height:0;margin-left:-6px;margin-top:-8px;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:14px solid #ef4444;';
-    wrap.appendChild(arrow);
-    document.body.appendChild(wrap);
-    const ctx = cv.getContext('2d');
-    const colorFor = (h, bio) => {
-        if (h <= WATER_LEVEL + 2) return '#0284c7';
-        if (bio === 'desert') return '#d6b25e';
-        if (bio === 'mountain') return '#9ca3af';
-        if (bio === 'sakura') return '#f9a8d4';
-        if (bio === 'forest') return '#166534';
-        if (bio === 'swamp') return '#4d6b2a';
-        return '#4d9a2a';
-    };
-    let lastKey = '';
-    function redraw(px, pz) {
-        const half = SIZE / 2;
-        for (let j = 0; j < SIZE; j++) for (let i = 0; i < SIZE; i++) {
-            const wx = Math.floor(px + (i - half) * B);
-            const wz = Math.floor(pz + (j - half) * B);
-            ctx.fillStyle = colorFor(WorldGen.getHeight(wx, wz), WorldGen.biome(wx, wz));
-            ctx.fillRect(i * PIX, j * PIX, PIX, PIX);
+// minimap lama dihapus; minimap bundar baru ada di bagian HUD
+
+
+</script>
+<div id="pack-panel" class="hidden" style="position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0.5); z-index: 140; padding: 12px; box-sizing: border-box;">
+    <div class="modal-box" style="width: 100%; max-width: 640px; height: 86vh; max-height: 86vh; display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box;">
+        <div class="modal-title" style="flex: 0 0 auto;"><span>SHADER</span><button id="pack-close" class="close-btn">X</button></div>
+        <button id="pack-import" class="pixel-btn primary" style="flex: 0 0 auto; width: 100%; margin: 8px 0 10px; font-size: 1rem;">IMPORT FILE DARI PERANGKAT</button>
+        <div id="pack-list" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px;"></div>
+        <div id="pack-msg" style="flex: 0 0 auto; margin-top: 8px; font-size: 0.9rem; opacity: 0.9; min-height: 1.2em;"></div>
+    </div>
+</div>
+<script>
+(function () {
+    const KEY = 'rezz_shader_list';
+    const MODES = ['off'];
+    const $ = (id) => document.getElementById(id);
+    let st = { active: null, items: [] };
+    const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    function msg(t) { const el = $('pack-msg'); if (el) el.textContent = t; }
+    function save() {
+        try { localStorage.setItem(KEY, JSON.stringify(st)); return true; }
+        catch (e) { msg('Gagal menyimpan: ' + (e && e.message)); return false; }
+    }
+    function apply() {
+        const it = st.items.find((x) => x.id === st.active);
+        window.__packMode = it ? it.mode : null;
+        window.__packName = it ? it.name : null;
+        let cfg = null;
+        if (it) {
+            try { cfg = pick((JSON.parse(it.text) || {}).settings); } catch (e) { cfg = it.settings || null; }
         }
+        window.__packSettings = cfg;
     }
-    function place() {
-        const tl = document.getElementById('hud-top-left');
-        if (!tl) return;
-        const r = tl.getBoundingClientRect();
-        wrap.style.left = (r.right + 8) + 'px';
-        wrap.style.top = r.top + 'px';
+    function load() {
+        try { const raw = localStorage.getItem(KEY); if (raw) st = JSON.parse(raw) || st; } catch (e) {}
+        if (!st || !Array.isArray(st.items)) st = { active: null, items: [] };
+        try {
+            const old = localStorage.getItem('rezz_shader_pack');
+            if (old && st.items.length === 0) {
+                const pk = JSON.parse(old);
+                if (pk && pk.format === 'rezz-shader' && MODES.includes(pk.mode)) {
+                    st.items.push({ id: 'lama1', name: pk.name, mode: pk.mode, text: old });
+                    st.active = 'lama1';
+                    save();
+                }
+            }
+            localStorage.removeItem('rezz_shader_pack');
+        } catch (e) {}
+        apply();
     }
-    function tick() {
-        // minimap hanya tampil saat HUD game aktif (tidak di layar awal/menu)
-        const hl = document.getElementById('hud-layer');
-        const inGame = !!hl && !hl.classList.contains('hidden');
-        wrap.style.display = inGame ? 'block' : 'none';
-        if (!inGame) return;
-        if (typeof player === 'undefined' || !player || !player.pos) return;
-        const px = player.pos.x, pz = player.pos.z;
-        const key = Math.floor(px / B) + ',' + Math.floor(pz / B);
-        if (key !== lastKey) { lastKey = key; redraw(px, pz); }
-        arrow.style.transform = 'rotate(' + (-(player.yaw || 0) * 180 / Math.PI) + 'deg)';
-        place();
+    const KEYS = ['shadows', 'mapSize', 'shadowBias', 'shadowNormalBias', 'moon', 'wet', 'rimPow', 'sheen', 'oil', 'detail', 'sat', 'con', 'comp', 'spec', 'shine', 'glass', 'haze', 'stars', 'max', 'drops', 'spawn', 'transOp', 'waterOp', 'waterCol'];
+    const BOOLS = ['shadows', 'stars', 'max', 'drops'];
+    const WATER_KEYS = ['color', 'waveAmp', 'glsl'];
+    const CLOUD_KEYS = ['type', 'count', 'width', 'height', 'radius', 'depth', 'bevel', 'bevelSize', 'color', 'opacity', 'cloudY'];
+    function pick(src) {
+        if (!src || typeof src !== 'object') return null;
+        const out = {};
+        if (src.water && typeof src.water === 'object') {
+            const wt = {};
+            for (const k of WATER_KEYS) if (src.water[k] !== undefined) wt[k] = src.water[k];
+            if (wt.glsl !== undefined && (typeof wt.glsl !== 'string' || wt.glsl.length > 6000 || wt.glsl.indexOf('gl_FragColor') < 0)) delete wt.glsl;
+            if (Object.keys(wt).length) out.water = wt;
+        }
+        if (src.creatures && typeof src.creatures === 'object' && !Array.isArray(src.creatures)) out.creatures = src.creatures;
+        if (src.clouds && typeof src.clouds === 'object') {
+            const cl = {};
+            for (const k of CLOUD_KEYS) if (src.clouds[k] !== undefined) cl[k] = src.clouds[k];
+            if (Object.keys(cl).length) out.clouds = cl;
+        }
+        for (const k of KEYS) {
+            if (src[k] === undefined) continue;
+            if (BOOLS.includes(k)) { out[k] = !!src[k]; continue; }
+            if (typeof src[k] === 'number' && isFinite(src[k])) out[k] = src[k];
+        }
+        return Object.keys(out).length ? out : null;
     }
-    setInterval(tick, 300);
-    window.addEventListener('resize', place);
+    function validate(text) {
+        let pk;
+        try { pk = JSON.parse(text); } catch (e) { return 'File bukan JSON yang valid (' + e.message + ')'; }
+        if (!pk || pk.format !== 'rezz-shader') return 'Salah format: harus ada "format": "rezz-shader"';
+        // kolom "mode" di tingkat atas tidak dipakai lagi (format v2); diabaikan
+        if (!pk.name || typeof pk.name !== 'string') return 'Kolom "name" harus berisi nama shader';
+        if (pk.settings !== undefined && (typeof pk.settings !== 'object' || pk.settings === null || Array.isArray(pk.settings))) return 'Kolom "settings" harus berupa objek';
+        return null;
+    }
+    function live() { try { if (window.__applyModeNow) window.__applyModeNow(); } catch (e) { console.warn('Shader tidak bisa diterapkan langsung:', e && e.message); } }
+    function render() {
+        const list = $('pack-list');
+        if (!list) return;
+        list.innerHTML = '';
+        if (!st.items.length) { list.insertAdjacentHTML('beforeend', '<div style="opacity:0.7">Belum ada shader. Import file dulu.</div>'); return; }
+        st.items.forEach((it) => {
+            const on = it.id === st.active;
+            const row = document.createElement('div');
+            row.style.cssText = 'display: flex; gap: 8px; align-items: stretch;';
+            const b = document.createElement('button');
+            b.className = 'pixel-btn';
+            b.style.cssText = 'flex: 1 1 auto; display: flex; align-items: center; gap: 10px; text-align: left;' + (on ? ' border: 2px solid #22d3ee;' : '');
+            b.innerHTML = '<span style="flex: 0 0 auto; width: 22px; height: 22px; border: 2px solid #94a3b8; display: inline-flex; align-items: center; justify-content: center; font-size: 14px;">' + (on ? '&#10004;' : '') + '</span>' +
+                '<span>' + esc(it.name) + ' <small style="opacity: 0.7;">(' + esc(it.mode) + ')</small></span>';
+            b.onclick = () => {
+                st.active = on ? null : it.id;
+                if (save()) {
+                    apply(); live(); render();
+                    msg(on ? 'Shader dimatikan, game kembali polos' : 'Dipakai: ' + it.name + ' (aktif saat masuk dunia)');
+                }
+            };
+            const del = document.createElement('button');
+            del.className = 'pixel-btn';
+            del.textContent = 'HAPUS';
+            del.style.cssText = 'flex: 0 0 auto;';
+            del.onclick = () => {
+                st.items = st.items.filter((x) => x.id !== it.id);
+                if (st.active === it.id) st.active = null;
+                if (save()) { apply(); live(); render(); msg('Shader dihapus: ' + it.name + (st.active ? '' : ' (game kembali polos)')); }
+            };
+            row.appendChild(b);
+            row.appendChild(del);
+            list.appendChild(row);
+        });
+    }
+    function importFile() {
+        const inp = document.createElement('input');
+        inp.type = 'file';
+        inp.accept = '.json,.rzshader,.txt,application/json,text/plain';
+        inp.onchange = () => {
+            const f = inp.files && inp.files[0];
+            if (!f) return;
+            const rd = new FileReader();
+            rd.onload = () => {
+                const text = String(rd.result);
+                const err = validate(text);
+                if (err) { msg('Gagal import: ' + err); return; }
+                const pk = JSON.parse(text);
+                st.items.push({ id: 'p' + Date.now().toString(36), name: pk.name, mode: pk.mode, settings: pick(pk.settings), text: text });
+                if (save()) { render(); msg('Berhasil diimpor: ' + pk.name + '. Pencet untuk memakai.'); }
+            };
+            rd.onerror = () => msg('Gagal membaca file');
+            rd.readAsText(f);
+        };
+        inp.click();
+    }
+    window.__openPackPanel = () => {
+        load();
+        render();
+        msg('');
+        const p = $('pack-panel'); if (p) { p.classList.remove('hidden'); p.style.display = 'flex'; }
+    };
+    const imp = $('pack-import'); if (imp) imp.addEventListener('click', importFile);
+    const cls = $('pack-close'); if (cls) cls.addEventListener('click', () => { const p = $('pack-panel'); p.classList.add('hidden'); p.style.display = 'none'; });
+    load();
+})();
+</script>
+<script>
+(function () {
+    const bar = document.getElementById('loading-bar');
+    const pct = document.getElementById('loading-pct');
+    if (!bar || !pct) return;
+    const upd = () => { const w = parseFloat(bar.style.width) || 0; pct.textContent = Math.round(Math.min(100, w)) + '%'; };
+    try { new MutationObserver(upd).observe(bar, { attributes: true, attributeFilter: ['style'] }); } catch (e) {}
+    upd();
+})();
+</script>
+
+
+<script>
+
+(function rzMenuInit() {
+  try {
+    const st = document.createElement('style'); st.textContent = "\n#rz-menu{position:fixed;inset:0;z-index:2147483000;display:none;color:#fff;font-family:monospace;background:rgba(5,8,14,.25);overflow:hidden;}\n#main-menu{background:transparent !important;}\n\n#main-menu > *{display:none !important;}\n#loading-screen,#sleep-overlay,#underwater-overlay{pointer-events:none !important;}\n#rz-menu #voxel-title-board{position:absolute;left:0;right:0;top:4%;margin:0;}\n#rz-menu .game-subtitle{position:absolute;left:0;right:0;top:31%;margin:0;text-align:center;}\n.rz-btn{position:absolute;background:rgba(255,255,255,.14);backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.3);text-shadow:0 1px 2px rgba(0,0,0,.4);font:600 15px/1 monospace;letter-spacing:.5px;cursor:pointer;padding:12px 10px;text-align:center;width:24%;pointer-events:auto;}\n.rz-btn:active{transform:scale(.97);}\n.rz-btn.dis{opacity:.55;cursor:default;}\n.rz-col{position:absolute;left:37%;width:24%;top:40%;display:flex;flex-direction:column;gap:12px;}\n.rz-col .rz-btn{position:static;width:100%;}\n#rz-menu #rz-stage{position:absolute;right:4%;top:36%;width:24%;height:48%;display:block;cursor:grab;touch-action:none;}\n.rz-modal{position:fixed;inset:0;z-index:2147483100;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.7);}\n.rz-card{background:#1f2937;border:3px solid #fff;padding:18px;width:min(92vw,420px);color:#fff;font:14px monospace;}\n.rz-card input{width:100%;box-sizing:border-box;padding:10px;font:16px monospace;border:2px solid #fff;background:#111827;color:#fff;margin:8px 0;}\n.rz-row{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:12px;}\n.rz-arrow{width:48px;height:48px;font:700 22px monospace;background:#c6c6c6;color:#333;border:3px solid #fff;cursor:pointer;pointer-events:auto;}\n.rz-arrow:disabled{opacity:.4;cursor:default;}\n#rz-wcanvas{width:100%;height:280px;display:block;background:#111827;}\n.rz-mini{position:static;width:45%;}\n"; document.head.appendChild(st);
+    document.body.insertAdjacentHTML('beforeend', "\n<div id=\"rz-menu\">\n  <button class=\"rz-btn\" id=\"rz-undang\" style=\"left:4%;top:40%;\">Undang Dunia</button>\n  <button class=\"rz-btn\" id=\"rz-gabung\" style=\"left:4%;top:52.5%;\">Gabung Dunia</button>\n  <div class=\"rz-col\">\n    <button class=\"rz-btn\" id=\"rz-m-play\">Dunia Baru</button>\n    <button class=\"rz-btn\" id=\"rz-m-proyek\">Proyek</button>\n    <button class=\"rz-btn\" id=\"rz-m-set\">Pengaturan</button>\n    <button class=\"rz-btn\" id=\"rz-m-fs\">Layar Penuh</button>\n  </div>\n  <canvas id=\"rz-stage\"></canvas>\n  <button class=\"rz-btn\" id=\"rz-masuk\" style=\"left:4%;bottom:calc(3% + 60px);width:14%;\">Masuk</button>\n  <button class=\"rz-btn\" id=\"rz-profil\" style=\"left:4%;bottom:3%;width:24%;\">Profil</button>\n  <button class=\"rz-btn\" id=\"rz-ganti\" style=\"right:4%;bottom:3%;width:20%;\">Kamar Ganti</button>\n</div>\n<div id=\"rz-akun\" class=\"rz-modal\"><div class=\"rz-card\">\n  <div style=\"font-size:16px;margin-bottom:6px;\">Buat Akun</div>\n  <div>Nama</div>\n  <input id=\"rz-nama\" maxlength=\"16\" placeholder=\"Nama kamu\">\n  <div>ID</div>\n  <div id=\"rz-id\" style=\"font-size:18px;letter-spacing:2px;\">--------</div>\n  <div class=\"rz-row\"><button class=\"rz-btn rz-mini\" id=\"rz-akun-batal\">Batal</button><button class=\"rz-btn rz-mini\" id=\"rz-akun-buat\">Buat</button></div>\n</div></div>\n<div id=\"rz-profil-m\" class=\"rz-modal\"><div class=\"rz-card\">\n  <div style=\"font-size:16px;\" id=\"rz-p-nama\">-</div>\n  <div id=\"rz-p-id\" style=\"margin-top:6px;\">ID: -</div>\n  <div id=\"rz-p-list\" style=\"margin-top:10px;\"></div>\n  <div class=\"rz-row\" style=\"justify-content:space-between;\"><button class=\"rz-btn rz-mini\" id=\"rz-p-tambah\">+ Tambah Akun</button><button class=\"rz-btn rz-mini\" id=\"rz-p-tutup\">Tutup</button></div>\n</div></div>\n<div id=\"rz-ganti-m\" class=\"rz-modal\"><div class=\"rz-card\" style=\"width:min(94vw,460px);\">\n  <div style=\"font-size:16px;margin-bottom:6px;\">Kamar Ganti</div>\n  <canvas id=\"rz-wcanvas\"></canvas>\n  <div class=\"rz-row\">\n    <button class=\"rz-arrow\" id=\"rz-kiri\">&lt;</button>\n    <button class=\"rz-btn rz-mini\" id=\"rz-status\" style=\"width:45%;\">Pakai</button>\n    <button class=\"rz-arrow\" id=\"rz-kanan\">&gt;</button>\n  </div>\n  <div class=\"rz-row\"><button class=\"rz-btn rz-mini\" id=\"rz-ganti-tutup\">Tutup</button></div>\n</div></div>\n");
+    const $ = (id) => document.getElementById(id);
+    const menu = $('rz-menu'), mm = $('main-menu');
+    const tb = $('voxel-title-board'), sub = document.querySelector('#main-menu .game-subtitle');
+    if (tb) menu.insertBefore(tb, menu.firstChild);
+    if (sub) menu.insertBefore(sub, menu.firstChild);
+    const modalOpen = () => ['settings-modal','projects-modal','save-project-modal','inventory-modal','pack-panel'].some((id) => { const e = $(id); return e && getComputedStyle(e).display !== 'none'; });
+    const viewSync = () => { menu.style.display = (mm && !mm.classList.contains('hidden') && !modalOpen()) ? 'block' : 'none'; };
+    if (mm) new MutationObserver(viewSync).observe(mm, { attributes: true, attributeFilter: ['class'] });
+    ['settings-modal','projects-modal','save-project-modal','inventory-modal','pack-panel'].forEach((id) => { const e = $(id); if (e) new MutationObserver(viewSync).observe(e, { attributes: true, attributeFilter: ['class', 'style'] }); });
+    viewSync();
+
+    const KEY = 'rezz_profile_v1';
+    const loadP = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } };
+    const saveP = (p) => { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) {} };
+    const randId = () => { const a = new Uint32Array(1); if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a); else a[0] = Math.floor(Math.random() * 4294967295); return String(10000000 + (a[0] % 90000000)); };
+    const refreshProfile = () => {
+      const p = loadP();
+      $('rz-masuk').style.display = p ? 'none' : 'block';
+      $('rz-profil').textContent = p ? p.nama : 'Profil';
+      $('rz-p-nama').textContent = p ? p.nama : '-';
+      $('rz-p-id').textContent = 'ID: ' + (p ? p.id : '-');
+    };
+    refreshProfile();
+    let pendingId = randId();
+    $('rz-masuk').onclick = () => { pendingId = randId(); $('rz-id').textContent = pendingId; $('rz-nama').value = ''; $('rz-akun').style.display = 'flex'; };
+    $('rz-akun-batal').onclick = () => { $('rz-akun').style.display = 'none'; };
+    $('rz-akun-buat').onclick = () => {
+      const nama = $('rz-nama').value.trim();
+      if (!nama) { if (typeof showToast === 'function') showToast('Isi nama dulu'); return; }
+      const acc = { nama, id: pendingId, karakter: 'alex' };
+      const cur0 = loadP(); const l0 = loadList();
+      if (cur0 && !l0.some((a) => a.id === cur0.id)) l0.push(cur0);
+      l0.push(acc); saveList(l0); saveP(acc); renderList();
+      $('rz-akun').style.display = 'none'; refreshProfile();
+    };
+    $('rz-profil').onclick = () => { refreshProfile(); renderList(); $('rz-profil-m').style.display = 'flex'; };
+    $('rz-p-tutup').onclick = () => { $('rz-profil-m').style.display = 'none'; };
+    const LIST = 'rezz_akun_list';
+    const loadList = () => { try { const v = JSON.parse(localStorage.getItem(LIST) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+    const saveList = (l) => { try { localStorage.setItem(LIST, JSON.stringify(l)); } catch (e) {} };
+    const renderList = () => {
+      const box = $('rz-p-list'); if (!box) return;
+      const cur = loadP(); box.innerHTML = '';
+      loadList().forEach((a) => {
+        const b = document.createElement('button'); b.className = 'rz-btn rz-mini';
+        b.style.width = '100%'; b.style.margin = '4px 0';
+        b.textContent = a.nama + (cur && cur.id === a.id ? ' (dipakai)' : '');
+        b.onclick = () => { saveP(a); refreshProfile(); renderList(); };
+        box.appendChild(b);
+      });
+    };
+    $('rz-p-tambah').onclick = () => { $('rz-profil-m').style.display = 'none'; $('rz-masuk').click(); };
+
+    // ===== Dunia Bersama: kode 10 karakter lewat PeerJS =====
+    document.body.insertAdjacentHTML('beforeend', `
+<div id="rz-mp" class="rz-modal" style="z-index:2147483100;">
+  <div class="rz-card" style="width:min(94vw,440px);max-height:92vh;overflow:auto;">
+    <div style="font-size:16px;">Dunia Bersama</div>
+    <div id="rz-mp-host-box" style="margin-top:10px;">
+      <button class="rz-btn rz-mini" id="rz-mp-host">Buat Kode</button>
+      <div id="rz-mp-out" style="font-size:24px;letter-spacing:4px;margin:10px 0;text-align:center;min-height:30px;"></div>
+    </div>
+    <div id="rz-mp-guest-box" style="margin-top:12px;">
+      <input id="rz-mp-join" maxlength="10" placeholder="Masukkan kode" autocomplete="off" style="width:100%;text-transform:uppercase;padding:8px;box-sizing:border-box;">
+      <button class="rz-btn rz-mini" id="rz-mp-go" style="margin-top:6px;">Gabung</button>
+    </div>
+    <div id="rz-mp-status" style="font-size:12px;margin-top:8px;min-height:16px;"></div>
+    <div class="rz-row" style="margin-top:8px;"><button class="rz-btn rz-mini" id="rz-mp-tutup">Tutup</button></div>
+  </div>
+</div>`);
+
+    const mpEl = (id) => document.getElementById(id);
+    const mpSay = (t) => { const e = mpEl('rz-mp-status'); if (e) e.textContent = t; };
+    const MP_ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const mpCode = () => { let c = ''; for (let i = 0; i < 10; i++) c += MP_ALPHA[Math.floor(Math.random() * MP_ALPHA.length)]; return c; };
+    const mpId = Math.random().toString(36).slice(2, 10);
+    const RTC = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+    let mpPeer = null, mpConn = null;
+    const mpRemotes = {};
+    const mpSend = (m) => { try { if (mpConn && mpConn.open) mpConn.send(JSON.stringify(m)); } catch (e) {} };
+    const mpClearRemotes = () => {
+      Object.keys(mpRemotes).forEach((k) => { try { scene.remove(mpRemotes[k].mesh); } catch (e) {} delete mpRemotes[k]; });
+    };
+    const mpClose = () => {
+      try { if (mpConn) mpConn.close(); } catch (e) {}
+      try { if (mpPeer) mpPeer.destroy(); } catch (e) {}
+      mpConn = null; mpPeer = null; mpClearRemotes();
+    };
+    const mpOnMsg = (m) => {
+      if (!m || !m.id) return;
+      if (m.k === 'p') {
+        let r = mpRemotes[m.id];
+        if (!r) {
+          const mesh = makeChar(); mesh.visible = true; mesh.position.set(m.x, m.y, m.z); scene.add(mesh);
+          r = mpRemotes[m.id] = { mesh };
+        }
+        r.x = m.x; r.y = m.y; r.z = m.z; r.ry = m.ry; r.seen = performance.now();
+      } else if (m.k === 'b') {
+        window.__mpApplying = true;
+        try { setBlockWorld(m.x, m.y, m.z, m.t); } catch (e) {} finally { window.__mpApplying = false; }
+      }
+    };
+    const mpWire = (conn, isHost) => {
+      mpConn = conn;
+      conn.on('open', () => {
+        mpSay('Teman sudah tersambung.');
+        if (isHost) mpSend({ k: 's', id: mpId, seed: WorldGen.seed });
+      });
+      conn.on('data', (d) => {
+        let m = null;
+        try { m = typeof d === 'string' ? JSON.parse(d) : d; } catch (e) { return; }
+        if (m && m.k === 's') {
+          if (menu.style.display !== 'none') { window.__forceSeed = m.seed; $('btn-play').click(); }
+          mpSay('Dunia teman sudah dimuat.');
+          return;
+        }
+        mpOnMsg(m);
+      });
+      conn.on('close', () => { mpSay('Koneksi terputus.'); mpClearRemotes(); });
+      conn.on('error', () => mpSay('Koneksi bermasalah.'));
+    };
+    const mpLoadLib = () => new Promise((res, rej) => {
+      if (window.Peer) return res();
+      const sc = document.createElement('script');
+      sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js';
+      sc.onload = () => res();
+      sc.onerror = () => rej(new Error('lib'));
+      document.head.appendChild(sc);
+    });
+    window.__mpOut = (x, y, z, t) => mpSend({ k: 'b', id: mpId, x, y, z, t });
+    window.__mpReset = () => mpClearRemotes();
+
+    setInterval(() => {
+      if (menu.style.display !== 'none') return;
+      if (!mpConn || !mpConn.open || !playerModelGroup) return;
+      mpSend({ k: 'p', id: mpId, x: playerModelGroup.position.x, y: playerModelGroup.position.y, z: playerModelGroup.position.z, ry: playerModelGroup.rotation.y });
+    }, 100);
+
+    const mpTick = () => {
+      requestAnimationFrame(mpTick);
+      const now = performance.now();
+      Object.keys(mpRemotes).forEach((k) => {
+        const r = mpRemotes[k];
+        if (now - r.seen > 6000) { try { scene.remove(r.mesh); } catch (e) {} delete mpRemotes[k]; return; }
+        const p = r.mesh.position;
+        p.x += (r.x - p.x) * 0.3; p.y += (r.y - p.y) * 0.3; p.z += (r.z - p.z) * 0.3;
+        r.mesh.rotation.y = r.ry;
+      });
+    };
+    requestAnimationFrame(mpTick);
+
+    const mpHost = async () => {
+      try { await mpLoadLib(); } catch (e) { mpSay('Tidak bisa memuat fitur mabar. Cek koneksi internet.'); return; }
+      if (menu.style.display !== 'none') $('btn-play').click();
+      mpClose();
+      const code = mpCode();
+      mpSay('Membuat kode...');
+      const peer = new Peer(code.toLowerCase(), { config: RTC });
+      mpPeer = peer;
+      peer.on('open', () => { mpEl('rz-mp-out').textContent = code; mpSay('Kasih kode ini ke teman. Menunggu teman...'); });
+      peer.on('connection', (c) => mpWire(c, true));
+      peer.on('error', (err) => {
+        if (err && err.type === 'unavailable-id') { mpHost(); return; }
+        mpSay('Gagal membuat kode. Coba lagi.');
+      });
+    };
+    const mpJoin = async () => {
+      const code = (mpEl('rz-mp-join').value || '').trim().toLowerCase();
+      if (code.length !== 10) { mpSay('Kode harus 10 karakter.'); return; }
+      try { await mpLoadLib(); } catch (e) { mpSay('Tidak bisa memuat fitur mabar. Cek koneksi internet.'); return; }
+      mpClose();
+      mpSay('Menghubungi teman...');
+      const peer = new Peer(undefined, { config: RTC });
+      mpPeer = peer;
+      peer.on('open', () => mpWire(peer.connect(code, { reliable: true }), false));
+      peer.on('error', (err) => mpSay(err && err.type === 'peer-unavailable' ? 'Kode tidak ditemukan. Pastikan teman sudah membuat kode.' : 'Gagal menyambung.'));
+    };
+    const mpOpen = (mode) => {
+      mpEl('rz-mp-host-box').style.display = mode === 'host' ? 'block' : 'none';
+      mpEl('rz-mp-guest-box').style.display = mode === 'guest' ? 'block' : 'none';
+      mpSay(''); mpEl('rz-mp').style.display = 'flex';
+    };
+    $('rz-undang').onclick = () => mpOpen('host');
+    $('rz-gabung').onclick = () => mpOpen('guest');
+    mpEl('rz-mp-host').onclick = () => mpHost();
+    mpEl('rz-mp-go').onclick = () => mpJoin();
+    mpEl('rz-mp-tutup').onclick = () => { mpEl('rz-mp').style.display = 'none'; };
+
+    const click = (id) => { const b = $(id); if (b) b.click(); };
+    $('rz-m-play').onclick = () => click('btn-play');
+    $('rz-m-proyek').onclick = () => click('btn-open-projects');
+    $('rz-m-set').onclick = () => click('btn-open-settings');
+    $('rz-m-fs').onclick = () => click('btn-menu-fullscreen');
+    const soon = () => { if (typeof showToast === 'function') showToast('Dunia bersama belum tersedia, tahap berikutnya'); };
+
+    // karakter asli: salinan model pemain yang sedang dipakai, sayap disembunyikan
+    const makeChar = () => {
+      try {
+        if (typeof playerModelGroup !== 'undefined' && playerModelGroup) {
+          const c = playerModelGroup.clone(true);
+          c.visible = true;
+          c.traverse((o) => { if ((o.userData && o.userData.isWing) || (o.isGroup && o.scale.x === 0.42)) o.visible = false; });
+          c.traverse((o) => { if (o !== c && o.isGroup && !(o.userData && o.userData.isWing)) o.rotation.set(0, 0, 0); });
+          c.rotation.set(0, 0, 0);
+          c.position.set(0, 0, 0);
+          c.scale.set(1, 1, 1);
+          return c;
+        }
+      } catch (e) {}
+      return buildHumanoidCharacterMesh(0xf3c69f, 0x0284c7, 0x1e3a8a);
+    };
+
+    let stRot = 0, stDrag = false, stLastX = 0;
+    try {
+      const cv = $('rz-stage');
+      const stR = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+      stR.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      const stS = new THREE.Scene();
+      const stC = new THREE.PerspectiveCamera(32, 1, 0.1, 50);
+      stC.position.set(0, 1.25, 4.6); stC.lookAt(0, 0.95, 0);
+      stS.add(new THREE.AmbientLight(0xffffff, 0.85));
+      const dl = new THREE.DirectionalLight(0xffffff, 0.7); dl.position.set(2, 4, 3); stS.add(dl);
+      let stM = null, stSrc = null;
+      const sizeStage = () => { const w = cv.clientWidth || 300, h = cv.clientHeight || 300; stR.setSize(w, h, false); stC.aspect = w / h; stC.updateProjectionMatrix(); };
+      sizeStage(); window.addEventListener('resize', sizeStage);
+      cv.addEventListener('pointerdown', (e) => { stDrag = true; stLastX = e.clientX; });
+      window.addEventListener('pointerup', () => { stDrag = false; });
+      window.addEventListener('pointermove', (e) => { if (stDrag) { stRot += (e.clientX - stLastX) * 0.01; stLastX = e.clientX; } });
+      let last = performance.now();
+      const loop = (t) => {
+        requestAnimationFrame(loop);
+        if (menu.style.display === 'none') { last = t; return; }
+        if (typeof playerModelGroup !== 'undefined' && playerModelGroup !== stSrc) {
+          stSrc = playerModelGroup;
+          if (stM) stS.remove(stM);
+          stM = makeChar(); stS.add(stM);
+        }
+        const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
+        if (!stDrag) stRot += dt * 0.5;
+        if (stM) stM.rotation.y = stRot;
+        stR.render(stS, stC);
+      };
+      requestAnimationFrame(loop);
+    } catch (e) { console.warn('Karakter di menu tidak bisa ditampilkan:', e && e.message); }
+
+    let wr = null, ws = null, wc = null, wm = null, wraf = null, wrot = 0, wlast = 0, wErr = 0;
+    const syncStatus = () => {
+      const p = loadP(); const on = ((p && p.karakter) || 'alex') === 'alex';
+      $('rz-status').textContent = on ? 'Dipakai' : 'Pakai';
+      $('rz-status').classList.toggle('dis', on);
+      $('rz-kiri').disabled = true; $('rz-kanan').disabled = true;
+    };
+    const wloop = (t) => {
+      wraf = requestAnimationFrame(wloop);
+      const dt = Math.min(0.05, (t - wlast) / 1000 || 0); wlast = t;
+      wrot += dt * 0.8; if (wm) wm.rotation.y = wrot;
+      try { wr.render(ws, wc); } catch (e) { if (!wErr) { wErr = 1; console.warn('Kamar ganti gagal render:', e && e.message); } }
+    };
+    $('rz-ganti').onclick = () => {
+      $('rz-ganti-m').style.display = 'flex';
+      const cv = $('rz-wcanvas'); const w = cv.clientWidth || 400, h = cv.clientHeight || 280;
+      wr = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+      wr.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); wr.setSize(w, h, false);
+      ws = new THREE.Scene(); wc = new THREE.PerspectiveCamera(35, w / h, 0.1, 50);
+      wc.position.set(0, 1.2, 4.3); wc.lookAt(0, 0.95, 0);
+      ws.add(new THREE.AmbientLight(0xffffff, 0.85));
+      const dl = new THREE.DirectionalLight(0xffffff, 0.7); dl.position.set(2, 4, 3); ws.add(dl);
+      wm = makeChar(); ws.add(wm);
+      syncStatus(); wlast = performance.now(); wraf = requestAnimationFrame(wloop);
+    };
+    $('rz-ganti-tutup').onclick = () => {
+      if (wraf) cancelAnimationFrame(wraf); wraf = null;
+      try { if (wr) wr.dispose(); } catch (e) {}
+      wr = null; ws = null; wm = null; $('rz-ganti-m').style.display = 'none';
+    };
+    $('rz-status').onclick = () => {
+      const p = loadP() || { nama: 'Pemain', id: randId() };
+      p.karakter = 'alex'; saveP(p); syncStatus(); refreshProfile();
+    };
+  } catch (e) { console.warn('Menu baru gagal dibuat:', e && e.message); }
 })();
 
+</script>
+
+<script>
+(function rzMinimap() {
+  const cv = document.getElementById('rz-minimap');
+  if (!cv) return;
+  const g = cv.getContext('2d');
+  const N = 24, cell = cv.width / N;
+  let base = null, lastX = null, lastZ = null, lastDraw = 0;
+  const colorAt = (wx, wz, py) => {
+    for (let y = py + 4; y >= py - 10; y--) {
+      const id = getBlockWorld(wx, y, wz);
+      if (id !== BLOCK.AIR) { const d = BLOCK_DATA[id]; return (d && d.colors && d.colors[0]) || '#64748b'; }
+    }
+    return '#0f172a';
+  };
+  const redraw = () => {
+    try {
+      const px = Math.floor(player.pos.x), pz = Math.floor(player.pos.z), py = Math.floor(player.pos.y);
+      for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+        g.fillStyle = colorAt(px + i - N / 2, pz + j - N / 2, py);
+        g.fillRect(i * cell, j * cell, cell, cell);
+      }
+      base = g.getImageData(0, 0, cv.width, cv.height);
+      lastX = player.pos.x; lastZ = player.pos.z; lastDraw = performance.now();
+    } catch (e) { base = null; }
+  };
+  const arrow = () => {
+    if (base) g.putImageData(base, 0, 0);
+    const cx = cv.width / 2, cy = cv.height / 2;
+    const dx = -Math.sin(player.yaw), dy = -Math.cos(player.yaw);
+    const px = -dy, py2 = dx;
+    g.fillStyle = '#ef4444'; g.strokeStyle = '#fff'; g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(cx + dx * 12, cy + dy * 12);
+    g.lineTo(cx - dx * 7 + px * 7, cy - dy * 7 + py2 * 7);
+    g.lineTo(cx - dx * 7 - px * 7, cy - dy * 7 - py2 * 7);
+    g.closePath(); g.fill(); g.stroke();
+  };
+  const tick = () => {
+    requestAnimationFrame(tick);
+    if (typeof player === 'undefined') return;
+    const moved = lastX === null || Math.hypot(player.pos.x - lastX, player.pos.z - lastZ) >= 3;
+    if (moved || performance.now() - lastDraw > 2000) redraw();
+    arrow();
+  };
+  requestAnimationFrame(tick);
+})();
 </script>
 </body>
 </html>
